@@ -8,6 +8,7 @@ Combines HybridKAGRetriever + Reranker + Generator into one call.
 import logging
 import time
 from dataclasses import dataclass
+from typing import Optional
 
 from retrieval.hybrid_retriever import HybridKAGRetriever, RetrievalTrace
 from retrieval.reranker import rerank, RankedResult

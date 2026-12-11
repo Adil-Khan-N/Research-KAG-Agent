@@ -137,12 +137,19 @@ class HybridKAGRetriever:
         )
         logger.info(f"  Stage 3a Vector: {len(vector_results)} results")
 
-        # ── Stage 3b: Graph-filtered vector search ────────────
+        # ── Stage 3b: Graph-filtered vector search (top-IDF papers) ──
         graph_vector_results = []
         if graph_arxiv_ids:
+            from retrieval.symbolic_verifier import get_symbolic_verifier
+            verifier = get_symbolic_verifier()
+            scored_gids = sorted(
+                graph_arxiv_ids,
+                key=lambda aid: verifier.compute_symbolic_path_score(aid, entity_names, graph_papers),
+                reverse=True,
+            )[:10]
             graph_vector_results = self._search_within_papers(
                 query=query,
-                arxiv_ids=list(graph_arxiv_ids),
+                arxiv_ids=scored_gids,
                 top_k=VECTOR_FETCH_K,
             )
             logger.info(
@@ -150,17 +157,16 @@ class HybridKAGRetriever:
                 f"{len(graph_vector_results)} results"
             )
         
-        # ── Stage 4: Merge + Score + Deduplicate ─────────────
+        # ── Stage 4: Diverse Budgeted Merge (preserve top dense + inject novel graph papers) ──
         merged = self._merge_results(
             vector_results=vector_results,
             graph_vector_results=graph_vector_results,
             graph_arxiv_ids=graph_arxiv_ids,
             graph_papers=graph_papers,
             entity_names=entity_names,
+            top_k=top_k,
         )
 
-        # Sort by final_score descending, take top_k
-        merged.sort(key=lambda x: x.final_score, reverse=True)
         final_results = merged[:top_k]
 
         elapsed_ms = int((time.time() - start) * 1000)
@@ -207,24 +213,36 @@ class HybridKAGRetriever:
         params["top_k"] = top_k
 
         sql = text(f"""
-            SELECT
-                c.chunk_id,
-                c.arxiv_id,
-                p.title,
-                p.year,
-                c.section,
-                c.text,
-                c.token_count,
-                1 - (c.embedding <=> CAST(:embedding AS vector)) AS similarity
-            FROM chunks c
-            JOIN papers p ON c.arxiv_id = p.arxiv_id
-            WHERE c.arxiv_id IN ({placeholders})
-              AND c.embedding IS NOT NULL
-            ORDER BY c.embedding <=> CAST(:embedding AS vector)
+            SELECT chunk_id, arxiv_id, title, year, section, text, token_count, similarity
+            FROM (
+                SELECT
+                    c.chunk_id,
+                    c.arxiv_id,
+                    p.title,
+                    p.year,
+                    c.section,
+                    c.text,
+                    c.token_count,
+                    1 - (c.embedding <=> CAST(:embedding AS vector)) AS similarity,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY c.arxiv_id
+                        ORDER BY c.embedding <=> CAST(:embedding AS vector)
+                    ) AS rn
+                FROM chunks c
+                JOIN papers p ON c.arxiv_id = p.arxiv_id
+                WHERE c.arxiv_id IN ({placeholders})
+                  AND c.embedding IS NOT NULL
+            ) ranked_per_paper
+            WHERE rn = 1
+            ORDER BY similarity DESC
             LIMIT :top_k
         """)
 
         with self.engine.connect() as conn:
+            try:
+                conn.execute(text("SET ivfflat.probes = 20"))
+            except Exception:
+                pass
             rows = conn.execute(sql, params).fetchall()
 
         return [
@@ -248,57 +266,64 @@ class HybridKAGRetriever:
         graph_arxiv_ids: set[str],
         graph_papers: list[dict],
         entity_names: list[str],
+        top_k: int = OUTPUT_K,
     ) -> list[HybridResult]:
         """
-        Merge vector and graph-filtered results.
-
-        Scoring:
-        - Vector-only result: final_score = vector_score
-        - Graph-boosted result: final_score = vector_score + GRAPH_BOOST
-        - Deduplication: keep highest-scored version of each chunk
+        Merge global vector, graph-filtered vector, and symbolic graph rankings
+        using scale-invariant Reciprocal Rank Fusion (RRF, k=60) while preserving
+        dense anchor candidates and injecting novel graph-discovered papers.
         """
-        # Build graph paper score lookup
-        graph_paper_scores = {
-            p["arxiv_id"]: p.get("graph_score", 1.0)
-            for p in graph_papers
-        }
+        RRF_K = 60
 
-        # Build entity match lookup for retrieval path explanation
+        from retrieval.symbolic_verifier import get_symbolic_verifier
+        verifier = get_symbolic_verifier()
+
+        paper_sym_scores = {}
+        for p in graph_papers:
+            aid = p["arxiv_id"]
+            paper_sym_scores[aid] = verifier.compute_symbolic_path_score(
+                aid, entity_names, graph_papers
+            )
+
+        sorted_graph_papers = sorted(
+            paper_sym_scores.items(), key=lambda x: x[1], reverse=True
+        )
+        graph_paper_rank = {aid: rank for rank, (aid, _) in enumerate(sorted_graph_papers, 1)}
+
         graph_entity_matches = {
             p["arxiv_id"]: p.get("matched_entities", [])
             for p in graph_papers
         }
 
-        seen_chunks: dict[str, HybridResult] = {}
+        dense_rank = {sr.chunk_id: rank for rank, sr in enumerate(vector_results, 1)}
+        gvec_rank = {sr.chunk_id: rank for rank, sr in enumerate(graph_vector_results, 1)}
 
-        def add_result(sr: SearchResult, is_graph_result: bool):
-            in_graph = sr.arxiv_id in graph_arxiv_ids
-            g_score = graph_paper_scores.get(sr.arxiv_id, 0.0)
+        def _to_hybrid(sr: SearchResult) -> HybridResult:
+            cid = sr.chunk_id
+            rrf_score = 0.0
+            if cid in dense_rank:
+                rrf_score += 1.0 / (RRF_K + dense_rank[cid])
+            if cid in gvec_rank:
+                rrf_score += 1.0 / (RRF_K + gvec_rank[cid])
 
-            if in_graph:
-                from retrieval.symbolic_verifier import get_symbolic_verifier
-                verifier = get_symbolic_verifier()
-                computed_boost = verifier.compute_symbolic_path_score(
-                    sr.arxiv_id, entity_names, graph_papers
-                )
-                boost = computed_boost if computed_boost > 0 else GRAPH_BOOST
+            g_score = paper_sym_scores.get(sr.arxiv_id, 0.0)
+            in_graph = sr.arxiv_id in graph_arxiv_ids and g_score > 0.0
+
+            if in_graph and sr.arxiv_id in graph_paper_rank:
+                rrf_score += 1.0 / (RRF_K + graph_paper_rank[sr.arxiv_id])
                 source = "graph_boosted"
                 matched = graph_entity_matches.get(sr.arxiv_id, [])
                 path = (
-                    f"Vector sim={sr.similarity:.3f} + "
-                    f"Symbolic path boost={boost:.3f} "
-                    f"(entities: {matched[:2]})"
+                    f"RRF={rrf_score:.4f} (vec={sr.similarity:.3f}, "
+                    f"sym={g_score:.3f}, entities={matched[:2]})"
                 )
             else:
-                boost = 0.0
                 source = "vector_only"
                 matched = []
-                path = f"Vector sim={sr.similarity:.3f} (no graph match)"
+                path = f"RRF={rrf_score:.4f} (vec={sr.similarity:.3f}, no graph match)"
 
-            final = sr.similarity + boost
-
-            hybrid = HybridResult(
-                chunk_id=sr.chunk_id,
+            return HybridResult(
+                chunk_id=cid,
                 arxiv_id=sr.arxiv_id,
                 title=sr.title,
                 year=sr.year,
@@ -307,27 +332,49 @@ class HybridKAGRetriever:
                 token_count=sr.token_count,
                 vector_score=sr.similarity,
                 graph_score=g_score,
-                final_score=final,
+                final_score=round(rrf_score, 6),
                 source=source,
                 matched_entities=matched,
                 retrieval_path=path,
             )
 
-            # Keep highest-scored version if duplicate
-            if sr.chunk_id not in seen_chunks:
-                seen_chunks[sr.chunk_id] = hybrid
-            else:
-                if final > seen_chunks[sr.chunk_id].final_score:
-                    seen_chunks[sr.chunk_id] = hybrid
+        # Preserve top 80% of dense vector anchor slots (e.g. 16/20),
+        # reserve up to 20% (e.g. 4/20) for novel graph-discovered papers
+        # sorted by symbolic+RRF score, then backfill any remaining slots from dense tail.
+        novel_budget = min(4, max(1, top_k // 5)) if graph_vector_results else 0
+        dense_anchor_limit = max(1, top_k - novel_budget)
 
-        # Add all results
-        for sr in vector_results:
-            add_result(sr, is_graph_result=False)
+        selected: list[HybridResult] = []
+        seen_cids: set[str] = set()
+        anchor_papers: set[str] = set()
 
-        for sr in graph_vector_results:
-            add_result(sr, is_graph_result=True)
+        for sr in vector_results[:dense_anchor_limit]:
+            h = _to_hybrid(sr)
+            selected.append(h)
+            seen_cids.add(sr.chunk_id)
+            anchor_papers.add(sr.arxiv_id)
 
-        return list(seen_chunks.values())
+        # Inject novel graph-bridge chunks from papers not yet in anchor_papers
+        novel_candidates = [
+            _to_hybrid(sr)
+            for sr in graph_vector_results
+            if sr.chunk_id not in seen_cids and sr.arxiv_id not in anchor_papers
+        ]
+        novel_candidates.sort(key=lambda x: (x.graph_score, x.final_score), reverse=True)
+        for h in novel_candidates[:novel_budget]:
+            selected.append(h)
+            seen_cids.add(h.chunk_id)
+
+        # Backfill remaining slots up to top_k from global dense tail
+        for sr in vector_results[dense_anchor_limit:]:
+            if len(selected) >= top_k:
+                break
+            if sr.chunk_id not in seen_cids:
+                selected.append(_to_hybrid(sr))
+                seen_cids.add(sr.chunk_id)
+
+        selected.sort(key=lambda x: x.final_score, reverse=True)
+        return selected
     
 def pretty_print_hybrid_results(
     query: str,

@@ -706,5 +706,190 @@
       "ViT"
     ],
     "contradicts": []
+  },
+  {
+    "arxiv_id": "2103.00020",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "methods": [],
+    "datasets": [
+      "ImageNet"
+    ],
+    "tasks": [
+      "image classification",
+      "object detection",
+      "semantic segmentation",
+      "OCR",
+      "action recognition in videos",
+      "geo-localization"
+    ],
+    "concepts": [
+      "natural language supervision",
+      "zero-shot transfer",
+      "task-agnostic objectives",
+      "image representations",
+      "pre-training"
+    ],
+    "extends": [
+      "GPT-3"
+    ],
+    "contradicts": []
+  },
+  {
+    "arxiv_id": "2104.14294",
+    "title": "Emerging Properties in Self-Supervised Vision Transformers",
+    "methods": [
+      "DINO",
+      "momentum encoder",
+      "multi-crop training"
+    ],
+    "datasets": [
+      "ImageNet"
+    ],
+    "tasks": [
+      "image classification",
+      "semantic segmentation",
+      "visual recognition"
+    ],
+    "concepts": [
+      "self-supervised learning",
+      "self-distillation",
+      "k-NN classifiers",
+      "linear evaluation",
+      "pretraining",
+      "finetuning",
+      "small patches"
+    ],
+    "extends": [
+      "ViT"
+    ],
+    "contradicts": []
+  },
+  {
+    "arxiv_id": "2105.05633",
+    "title": "Segmenter: Transformer for Semantic Segmentation",
+    "methods": [
+      "Segmenter",
+      "Vision Transformer",
+      "point-wise linear decoder",
+      "mask transformer decoder"
+    ],
+    "datasets": [],
+    "tasks": [
+      "image segmentation",
+      "semantic segmentation",
+      "image classification"
+    ],
+    "concepts": [
+      "transformer model",
+      "global context",
+      "image patches",
+      "output embeddings",
+      "class labels",
+      "class masks",
+      "pre-training",
+      "fine-tuning"
+    ],
+    "extends": [
+      "ViT"
+    ],
+    "contradicts": []
+  },
+  {
+    "arxiv_id": "2106.04803",
+    "title": "CoAtNet: Marrying Convolution and Attention for All Data Sizes",
+    "methods": [
+      "CoAtNets",
+      "depthwise Convolution",
+      "self-Attention",
+      "relative attention",
+      "convolution layers",
+      "attention layers",
+      "convolutional networks",
+      "Transformers"
+    ],
+    "datasets": [
+      "ImageNet"
+    ],
+    "tasks": [
+      "image classification"
+    ],
+    "concepts": [
+      "inductive bias",
+      "model capacity",
+      "generalization",
+      "efficiency",
+      "hybrid models"
+    ],
+    "extends": [
+      "ViT"
+    ],
+    "contradicts": []
+  },
+  {
+    "arxiv_id": "2111.09886",
+    "title": "SimMIM: A Simple Framework for Masked Image Modeling",
+    "methods": [
+      "SimMIM",
+      "discrete VAE",
+      "prediction head",
+      "linear layer"
+    ],
+    "datasets": [
+      "ImageNet-1K",
+      "ImageNet"
+    ],
+    "tasks": [
+      "masked image modeling",
+      "image classification",
+      "representation learning",
+      "fine-tuning"
+    ],
+    "concepts": [
+      "random masking",
+      "masked patch size",
+      "pre-text task",
+      "direct regression",
+      "patch classification",
+      "tokenization",
+      "block-wise masking"
+    ],
+    "extends": [
+      "ViT"
+    ],
+    "contradicts": []
+  },
+  {
+    "arxiv_id": "2201.03545",
+    "title": "A ConvNet for the 2020s",
+    "methods": [
+      "ConvNet",
+      "Vision Transformers",
+      "ViT",
+      "vanilla ViT",
+      "hierarchical Transformers",
+      "Swin Transformers",
+      "ResNet",
+      "ConvNeXt"
+    ],
+    "datasets": [],
+    "tasks": [
+      "visual recognition",
+      "image classification",
+      "object detection",
+      "semantic segmentation"
+    ],
+    "concepts": [
+      "ConvNet priors",
+      "vision backbone",
+      "inductive biases",
+      "convolutions",
+      "design spaces"
+    ],
+    "extends": [
+      "ViT",
+      "Swin",
+      "ResNet"
+    ],
+    "contradicts": []
   }
 ]

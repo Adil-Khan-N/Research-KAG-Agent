@@ -54,14 +54,29 @@ def _get_graph_vocab()->dict:
     try:
         import os
         import json
-        entities_path = os.path.join(os.path.dirname(__file__), "..", "data", "entities.json")
+        entities_path = os.path.join(
+            os.path.dirname(__file__), "..", "data", "entities.json"
+        )
         if os.path.exists(entities_path):
             with open(entities_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            vocab = {"methods": set(), "datasets": set(), "concepts": set(), "tasks": set(), "papers": set()}
+            vocab = {
+                "methods": set(),
+                "datasets": set(),
+                "concepts": set(),
+                "tasks": set(),
+                "papers": []
+            }
+
+            seen_titles = set()
             for item in data:
-                if item.get("title"):
-                    vocab["papers"].add(item["title"])
+                title = item.get("title")
+                if title and title not in seen_titles:
+                    vocab["papers"].append({
+                        "title": title,
+                        "arxiv_id": item.get("arxiv_id", "")
+                    })
+                    seen_titles.add(title)
                 for m in item.get("methods", []):
                     vocab["methods"].add(m)
                 for d in item.get("datasets", []):
@@ -70,7 +85,11 @@ def _get_graph_vocab()->dict:
                     vocab["concepts"].add(c)
                 for t in item.get("tasks", []):
                     vocab["tasks"].add(t)
-            res = {k: list(v) for k, v in vocab.items()}
+            # Convert sets to lists; papers is already a list
+            res = {
+                k: list(v) if isinstance(v, set) else v
+                for k, v in vocab.items()
+            }
             logger.info(
                 f"Graph vocab loaded from entities.json: "
                 f"{len(res['methods'])} methods, "
@@ -129,53 +148,105 @@ def extract_entities_from_query(query: str) -> dict:
     # ── Step 2: Graph vocabulary matching ─────────────────────
     vocab = _get_graph_vocab()
 
-    # Match methods
+    def _matches_query(term: str, q_lower: str) -> bool:
+            t = term.lower().strip()
+            if len(t) < 3:
+                return False
+            if len(t) <= 5:
+                return bool(re.search(rf"\b{re.escape(t)}\b", q_lower))
+            return t in q_lower
+
+        # Match methods, datasets, concepts, tasks
     for method in vocab["methods"]:
-        if method.lower() in query_lower:
+        if _matches_query(method, query_lower):
             found["methods"].append(method)
             if method not in found["all"]:
                 found["all"].append(method)
-
-    # Match datasets
     for dataset in vocab["datasets"]:
-        if dataset.lower() in query_lower:
+        if _matches_query(dataset, query_lower):
             found["datasets"].append(dataset)
             if dataset not in found["all"]:
                 found["all"].append(dataset)
-
-    # Match concepts
     for concept in vocab["concepts"]:
-        if concept.lower() in query_lower and len(concept) > 4:
+        if len(concept) > 4 and _matches_query(concept, query_lower):
             found["concepts"].append(concept)
             if concept not in found["all"]:
                 found["all"].append(concept)
-
-    # Match tasks
     for task in vocab["tasks"]:
-        if task.lower() in query_lower:
+        if _matches_query(task, query_lower):
             found["tasks"].append(task)
             if task not in found["all"]:
                 found["all"].append(task)
-
-    # Match paper short names / titles
+    # Dynamic paper matching from graph vocab + canonical short-name aliases
     paper_keywords = {
         "vit": "An Image is Worth 16x16 Words",
+        "vision transformer": "An Image is Worth 16x16 Words",
         "swin": "Swin Transformer",
         "deit": "Training data-efficient image transformers",
         "mae": "Masked Autoencoders Are Scalable Vision Learners",
+        "masked autoencoder": "Masked Autoencoders Are Scalable Vision Learners",
         "beit": "BEiT",
         "detr": "End-to-End Object Detection with Transformers",
         "dino": "Emerging Properties in Self-Supervised Vision Transformers",
-        "bert": "BERT",
+        "clip": "Learning Transferable Visual Models From Natural Language Supervision",
+        "convnext": "A ConvNet for the 2020s",
+        "coatnet": "CoAtNet",
+        "segmenter": "Segmenter",
+        "simmim": "SimMIM",
+        "pvt": "Pyramid Vision Transformer",
+        "levit": "LeViT",
         "convit": "ConViT",
+        "cvt": "CvT",
+        "mvit": "Multiscale Vision Transformers",
+        "botnet": "Bottleneck Transformers",
         "mobilevit": "MobileViT",
-        "masked autoencoder": "Masked Autoencoders Are Scalable Vision Learners",
+        "perceiver": "Perceiver IO",
     }
+    for p in vocab.get("papers", []):
+        title = p["title"] if isinstance(p, dict) else str(p)
+        if not title:
+            continue
+        if ":" in title:
+            prefix = title.split(":", 1)[0].strip().lower()
+            if len(prefix) >= 3 and prefix not in paper_keywords:
+                paper_keywords[prefix] = title
+        if title.lower() in query_lower and title not in found["paper_titles"]:
+            found["paper_titles"].append(title)
+            if title not in found["all"]:
+                found["all"].append(title)
     for keyword, title in paper_keywords.items():
         if re.search(rf"\b{re.escape(keyword)}\b", query_lower):
             found["paper_titles"].append(title)
             if title not in found["all"]:
                 found["all"].append(title)
+
+    # ── Step 2b: Out-of-vocab proper-noun / acronym detection (when spaCy absent) ──
+    if not nlp:
+        stop_caps = {
+            "What", "How", "Which", "Where", "When", "Why", "Who", "Compare",
+            "Explain", "Trace", "Describe", "List", "Does", "Are", "The", "This",
+            "That", "These", "Those", "CNN", "CNNs", "NLP", "BERT", "ResNet",
+            "ImageNet", "Vision", "Transformer", "Transformers", "Model", "Models",
+            "Attention", "All", "You", "Need", "Autoencoders", "Autoencoder",
+            "Small", "Size", "Datasets", "Robust", "Mixture", "Experts", "Masked",
+            "End", "Pyramid", "Scalable", "Learners", "Visual", "Recognition",
+            "Training", "Data", "Efficient", "Image", "Shifted", "Window",
+            "Human", "Reinforcement", "Learning", "Feedback",
+        }
+        matched_known_lower = [k.lower() for k in found["all"]]
+        tokens = re.findall(r"\b[A-Z][A-Za-z0-9\.\-]*(?:\s+[A-Z][A-Za-z0-9\.\-]*)?\b", query)
+        for tok in tokens:
+            t_clean = tok.strip()
+            words = t_clean.split()
+            if len(t_clean) < 3 or t_clean in stop_caps or all(w in stop_caps for w in words):
+                continue
+            if words[0] in stop_caps and len(words) > 1:
+                t_clean = " ".join(words[1:])
+                if len(t_clean) < 3 or t_clean in stop_caps:
+                    continue
+            tl = t_clean.lower()
+            if not any(tl in ke or ke in tl for ke in matched_known_lower):
+                found["all"].append(t_clean)
 
     # ── Step 3: Deduplicate ───────────────────────────────────
     found["all"] = list(dict.fromkeys(found["all"]))  # preserve order

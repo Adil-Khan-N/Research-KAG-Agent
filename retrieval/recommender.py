@@ -195,7 +195,7 @@ def get_recommendations(
 
     # ── Query 5: EXTENDS relationships ────────────────────────
     try:
-        # Papers this paper extends
+        # Papers that the seed paper extends (predecessors / parents)
         rows = client.run("""
             MATCH (seed:Paper {arxiv_id: $id})-[:EXTENDS]->(parent:Paper)
             RETURN parent.arxiv_id AS id,
@@ -206,12 +206,12 @@ def get_recommendations(
         for row in rows:
             add_score(
                 row["id"], row["title"], row["year"] or 0,
-                WEIGHTS["extends"], "method", "direct extension"
+                WEIGHTS["extends"], "extends", row["title"]
             )
             if row["id"] in scores:
                 scores[row["id"]]["extends"] = True
 
-        # Papers that extend this paper
+        # Papers that extend the seed paper (descendants / children)
         rows = client.run("""
             MATCH (child:Paper)-[:EXTENDS]->(seed:Paper {arxiv_id: $id})
             RETURN child.arxiv_id AS id,
@@ -222,12 +222,12 @@ def get_recommendations(
         for row in rows:
             add_score(
                 row["id"], row["title"], row["year"] or 0,
-                WEIGHTS["extends"], "method", "extends this paper"
+                WEIGHTS["extends"], "extends", row["title"]
             )
             if row["id"] in scores:
                 scores[row["id"]]["extended_by"] = True
 
-        logger.info(f"EXTENDS query done")
+        logger.info("EXTENDS query done")
     except Exception as e:
         logger.error(f"EXTENDS query failed: {e}")
 
@@ -237,9 +237,9 @@ def get_recommendations(
         # Build reasoning string
         parts = []
         if data["extends"]:
-            parts.append("Directly extends this paper")
+            parts.append("Extended by seed paper (foundational predecessor)")
         if data["extended_by"]:
-            parts.append("This paper extends it")
+            parts.append("Directly extends seed paper")
         if data["shared_methods"]:
             parts.append(
                 f"Shares method{'s' if len(data['shared_methods']) > 1 else ''}: "

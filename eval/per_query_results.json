@@ -1,0 +1,4266 @@
+{
+  "vector_only": [
+    {
+      "question": "What image size does ViT use as its default patch size?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2112.13492",
+        "2209.07399",
+        "2111.06377",
+        "2204.07118",
+        "2106.10270",
+        "2010.11929"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 114.0,
+      "hit_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.14285714285714285,
+      "map": 0.14285714285714285,
+      "ndcg_at_10": 0.3333333333333333
+    },
+    {
+      "question": "What dataset does Swin Transformer primarily evaluate on?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2111.09883",
+        "2111.09886",
+        "2103.14030",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 179.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "What is masked autoencoder pretraining in MAE?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 45.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6309297535714575
+    },
+    {
+      "question": "What is the hierarchical feature representation in Swin Transformer?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2111.09883",
+        "2103.14030",
+        "2005.12872",
+        "2102.12122",
+        "2104.11227"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 101.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6309297535714575
+    },
+    {
+      "question": "What is BEiT's pretraining objective?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2111.06377",
+        "2106.04560",
+        "2106.10270",
+        "2106.08254"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 27.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.2,
+      "map": 0.2,
+      "ndcg_at_10": 0.38685280723454163
+    },
+    {
+      "question": "What is the main challenge addressed by MobileViT?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2110.02178"
+      ],
+      "retrieved_aids": [
+        "2110.02178"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 13.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What attention mechanism does Swin Transformer V2 introduce?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2112.13492",
+        "2111.09883",
+        "2108.01072",
+        "2209.07399",
+        "2104.01136",
+        "2107.14795"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 19.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6309297535714575
+    },
+    {
+      "question": "What are the main architectural differences between ViT and Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2106.04803",
+        "2111.09883",
+        "2103.15808",
+        "2103.14030",
+        "2209.07399",
+        "2102.12122",
+        "2104.14294"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 15.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.25,
+      "map": 0.125,
+      "ndcg_at_10": 0.2640681225725909
+    },
+    {
+      "question": "Compare the pretraining objectives of MAE and BEiT.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 72.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "What distinguishes DETR from traditional object detection methods?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2005.12872"
+      ],
+      "retrieved_aids": [
+        "2101.11605",
+        "2102.12122",
+        "2005.12872",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 39.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "How does ConViT compare to DeiT in training efficiency?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "retrieved_aids": [
+        "2103.10697",
+        "2104.14294",
+        "2111.06377",
+        "2012.12877"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 18.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.75,
+      "ndcg_at_10": 0.8772153153380493
+    },
+    {
+      "question": "Compare the computational complexity of ViT and Swin Transformer.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2201.03545",
+        "2103.14030",
+        "2111.09883",
+        "2104.01136",
+        "2104.11227",
+        "2106.04803"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 18.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.5,
+      "map": 0.25,
+      "ndcg_at_10": 0.38685280723454163
+    },
+    {
+      "question": "How does ConvNeXt modernize standard ResNet CNNs compared to Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2201.03545",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2201.03545",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 21.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does CLIP differ from standard supervised ViT pretraining?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2103.00020",
+        "2104.14294",
+        "2106.04560"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 17.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How do Segmenter and Swin Transformer differ in tackling semantic segmentation?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2105.05633",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2103.14030",
+        "2111.09883",
+        "2105.05633",
+        "2102.12122"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 19.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.8333333333333333,
+      "ndcg_at_10": 0.9197207891481876
+    },
+    {
+      "question": "What methods do papers using ImageNet-21k for pretraining introduce?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2106.10270",
+        "2103.15808"
+      ],
+      "retrieved_aids": [
+        "2106.08254",
+        "2106.04560",
+        "2106.10270",
+        "2104.11227",
+        "2103.00020",
+        "2012.12877",
+        "2104.14294"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 13.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.3333333333333333,
+      "recall_at_10": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "map": 0.1111111111111111,
+      "ndcg_at_10": 0.23463936301137822
+    },
+    {
+      "question": "What self-supervised pretraining methods are used by papers that evaluate on ImageNet?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2104.14294",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2104.14294",
+        "2010.11929",
+        "2106.08254",
+        "2204.07118",
+        "2208.00173",
+        "2106.04560"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 23.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.41666666666666663,
+      "ndcg_at_10": 0.5855700749881525
+    },
+    {
+      "question": "How do masked autoencoder papers relate to BERT pretraining strategies?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2111.09886",
+        "2208.00173"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 34.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.75,
+      "ndcg_at_10": 0.8318724637288826
+    },
+    {
+      "question": "Which vision transformer papers address the problem of training with limited data?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2103.10697",
+        "2112.13492",
+        "2106.10270"
+      ],
+      "retrieved_aids": [
+        "2012.12877",
+        "2106.10270",
+        "2110.02178",
+        "2111.09883",
+        "2106.04803",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 14.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6366824387328317
+    },
+    {
+      "question": "How does the concept of inductive bias relate to the design choices in ViT and its successors?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.10697",
+        "2103.14030",
+        "2110.02178",
+        "2106.04803"
+      ],
+      "retrieved_aids": [
+        "2110.02178",
+        "2112.13492",
+        "2106.04803",
+        "2104.11227",
+        "2103.10697"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 16.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6,
+      "recall_at_10": 0.6,
+      "mrr": 1.0,
+      "map": 0.4533333333333333,
+      "ndcg_at_10": 0.639945385422766
+    },
+    {
+      "question": "Trace the evolution from Attention Is All You Need to Masked Autoencoders.",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "1706.03762",
+        "2010.11929",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2005.12872",
+        "2106.08254",
+        "2208.00173",
+        "1706.03762"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 14.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.5666666666666667,
+      "ndcg_at_10": 0.7365896932159578
+    },
+    {
+      "question": "Which papers extend ViT and also evaluate on ADE20K semantic segmentation?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030",
+        "2102.12122",
+        "2105.05633",
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2102.12122",
+        "2103.14030",
+        "2106.08254",
+        "2111.06377",
+        "2105.05633"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 17.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.65,
+      "ndcg_at_10": 0.787702056960637
+    },
+    {
+      "question": "How do scaling laws and training recipes differ across billion-parameter ViT and Swin V2 models?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.04560",
+        "2111.09883",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2111.09886",
+        "2106.04560",
+        "2110.02178",
+        "2209.07399",
+        "2104.11227",
+        "2111.09883",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 18.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.8333333333333334,
+      "ndcg_at_10": 0.9325210919548239
+    },
+    {
+      "question": "How do supervised training recipes evolve from DeiT to DeiT III and adversarial ViT training?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2204.07118",
+        "2209.07399"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2104.14294",
+        "2104.01136"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 24.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.3333333333333333,
+      "recall_at_10": 0.3333333333333333,
+      "mrr": 1.0,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.46927872602275644
+    },
+    {
+      "question": "Which architectures use multimodal image-text supervision or sparse Mixture-of-Experts routing?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2105.15082"
+      ],
+      "retrieved_aids": [
+        "2105.15082",
+        "2103.00020",
+        "2106.10270",
+        "2012.12877",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 20.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does Stable Diffusion use latent diffusion U-Nets and cross-attention for text-to-image synthesis?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2010.11929",
+        "2208.00173",
+        "2106.08254",
+        "1706.03762",
+        "2103.00020",
+        "2106.04803",
+        "2111.09883"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 37.0
+    },
+    {
+      "question": "How does LoRA low-rank adaptation reduce fine-tuning memory in LLaMA-2 70B?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2209.07399",
+        "2012.12877",
+        "2106.04803",
+        "2104.11227",
+        "2208.00173",
+        "2204.07118",
+        "2111.06377",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 24.9
+    },
+    {
+      "question": "What zero-shot mask IoU does Segment Anything Model (SAM) achieve on LVIS?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2208.00173",
+        "2106.08254",
+        "2111.09886"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 21.9
+    },
+    {
+      "question": "What word error rate does Whisper achieve on LibriSpeech clean and other splits?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2108.01072",
+        "1706.03762",
+        "2107.14795",
+        "2103.00020",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 19.8
+    },
+    {
+      "question": "What molecular property prediction accuracy does Graph Attention Network (GAT) get on QM9?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2208.00173",
+        "2010.11929",
+        "2112.13492",
+        "2005.12872",
+        "2106.04803",
+        "2101.11605",
+        "2104.01136"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 36.4
+    }
+  ],
+  "bm25_dense_rerank": [
+    {
+      "question": "What image size does ViT use as its default patch size?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2111.09886",
+        "2106.04560",
+        "2105.05633",
+        "2106.10270",
+        "2010.11929"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8672.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.2,
+      "map": 0.2,
+      "ndcg_at_10": 0.38685280723454163
+    },
+    {
+      "question": "What dataset does Swin Transformer primarily evaluate on?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2103.14030",
+        "2111.09886",
+        "2112.13492",
+        "2111.09883",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6413.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What is masked autoencoder pretraining in MAE?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6311.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6309297535714575
+    },
+    {
+      "question": "What is the hierarchical feature representation in Swin Transformer?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2103.14030",
+        "2111.09883",
+        "2111.09886",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7078.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What is BEiT's pretraining objective?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2106.08254",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6268.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What is the main challenge addressed by MobileViT?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2110.02178"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2110.02178",
+        "2104.14294"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 11187.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6309297535714575
+    },
+    {
+      "question": "What attention mechanism does Swin Transformer V2 introduce?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2104.01136",
+        "2112.13492",
+        "2201.03545",
+        "1706.03762",
+        "2111.09886",
+        "2111.09883",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7198.7,
+      "hit_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.16666666666666666,
+      "map": 0.16666666666666666,
+      "ndcg_at_10": 0.3562071871080222
+    },
+    {
+      "question": "What are the main architectural differences between ViT and Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2103.15808",
+        "2111.09883",
+        "2102.12122",
+        "2112.13492",
+        "2103.14030",
+        "2111.06377",
+        "2104.01136"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6577.4,
+      "hit_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.5,
+      "mrr": 0.16666666666666666,
+      "map": 0.08333333333333333,
+      "ndcg_at_10": 0.21840743681816419
+    },
+    {
+      "question": "Compare the pretraining objectives of MAE and BEiT.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6104.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "What distinguishes DETR from traditional object detection methods?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2005.12872"
+      ],
+      "retrieved_aids": [
+        "2005.12872",
+        "2102.12122",
+        "2104.11227",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7220.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does ConViT compare to DeiT in training efficiency?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "retrieved_aids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8693.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "Compare the computational complexity of ViT and Swin Transformer.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2103.14030",
+        "2104.01136",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7615.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How does ConvNeXt modernize standard ResNet CNNs compared to Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2201.03545",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9450.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How does CLIP differ from standard supervised ViT pretraining?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2104.14294",
+        "2111.06377",
+        "2106.04560",
+        "2103.00020"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8992.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.25,
+      "map": 0.125,
+      "ndcg_at_10": 0.2640681225725909
+    },
+    {
+      "question": "How do Segmenter and Swin Transformer differ in tackling semantic segmentation?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2105.05633",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2105.05633",
+        "2111.09883",
+        "2103.14030",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6365.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.8333333333333333,
+      "ndcg_at_10": 0.9197207891481876
+    },
+    {
+      "question": "What methods do papers using ImageNet-21k for pretraining introduce?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2106.10270",
+        "2103.15808"
+      ],
+      "retrieved_aids": [
+        "2010.11929",
+        "2204.07118",
+        "2106.10270",
+        "2104.11227"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9061.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.5555555555555555,
+      "ndcg_at_10": 0.7039180890341347
+    },
+    {
+      "question": "What self-supervised pretraining methods are used by papers that evaluate on ImageNet?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2104.14294",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2104.14294",
+        "2106.08254",
+        "2111.06377",
+        "2208.00173",
+        "2204.07118",
+        "2010.11929"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7908.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.75,
+      "ndcg_at_10": 0.8318724637288826
+    },
+    {
+      "question": "How do masked autoencoder papers relate to BERT pretraining strategies?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2111.09886",
+        "2208.00173"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6795.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.75,
+      "ndcg_at_10": 0.8318724637288826
+    },
+    {
+      "question": "Which vision transformer papers address the problem of training with limited data?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2103.10697",
+        "2112.13492",
+        "2106.10270"
+      ],
+      "retrieved_aids": [
+        "2106.10270",
+        "2106.04803",
+        "2204.07118",
+        "2209.07399",
+        "2104.01136",
+        "2106.04560",
+        "2111.09883"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5948.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.25,
+      "recall_at_10": 0.25,
+      "mrr": 1.0,
+      "map": 0.25,
+      "ndcg_at_10": 0.3903800499921017
+    },
+    {
+      "question": "How does the concept of inductive bias relate to the design choices in ViT and its successors?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.10697",
+        "2103.14030",
+        "2110.02178",
+        "2106.04803"
+      ],
+      "retrieved_aids": [
+        "2112.13492",
+        "2106.10270",
+        "2209.07399",
+        "2103.10697",
+        "2104.01136",
+        "2110.02178"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6891.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.2,
+      "recall_at_10": 0.4,
+      "mrr": 0.25,
+      "map": 0.11666666666666665,
+      "ndcg_at_10": 0.26687965254220064
+    },
+    {
+      "question": "Trace the evolution from Attention Is All You Need to Masked Autoencoders.",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "1706.03762",
+        "2010.11929",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2111.09883",
+        "2103.15808",
+        "1706.03762",
+        "2005.12872",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6819.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.375,
+      "ndcg_at_10": 0.5585075862632192
+    },
+    {
+      "question": "Which papers extend ViT and also evaluate on ADE20K semantic segmentation?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030",
+        "2102.12122",
+        "2105.05633",
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2201.03545",
+        "2102.12122",
+        "2204.07118",
+        "2106.08254",
+        "2105.05633"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6294.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.5,
+      "map": 0.225,
+      "ndcg_at_10": 0.3973220069685352
+    },
+    {
+      "question": "How do scaling laws and training recipes differ across billion-parameter ViT and Swin V2 models?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.04560",
+        "2111.09883",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2111.09883",
+        "2106.04560",
+        "2209.07399",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8106.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.6666666666666666,
+      "ndcg_at_10": 0.7653606369886217
+    },
+    {
+      "question": "How do supervised training recipes evolve from DeiT to DeiT III and adversarial ViT training?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2204.07118",
+        "2209.07399"
+      ],
+      "retrieved_aids": [
+        "2204.07118",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6919.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.6666666666666666,
+      "ndcg_at_10": 0.7653606369886217
+    },
+    {
+      "question": "Which architectures use multimodal image-text supervision or sparse Mixture-of-Experts routing?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2105.15082"
+      ],
+      "retrieved_aids": [
+        "2105.15082",
+        "2103.00020",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7157.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does Stable Diffusion use latent diffusion U-Nets and cross-attention for text-to-image synthesis?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2103.14030",
+        "1706.03762",
+        "2107.14795",
+        "2106.04803",
+        "2209.07399",
+        "2111.09883",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7923.1
+    },
+    {
+      "question": "How does LoRA low-rank adaptation reduce fine-tuning memory in LLaMA-2 70B?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2103.15808",
+        "2012.12877",
+        "2106.04803",
+        "2111.09886",
+        "2208.00173",
+        "2209.07399",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7108.5
+    },
+    {
+      "question": "What zero-shot mask IoU does Segment Anything Model (SAM) achieve on LVIS?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2105.05633",
+        "2103.00020",
+        "2111.09886"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6536.8
+    },
+    {
+      "question": "What word error rate does Whisper achieve on LibriSpeech clean and other splits?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "1706.03762",
+        "2201.03545",
+        "2106.04560",
+        "2104.14294"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8163.6
+    },
+    {
+      "question": "What molecular property prediction accuracy does Graph Attention Network (GAT) get on QM9?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2208.00173",
+        "2010.11929",
+        "2005.12872",
+        "2103.10697",
+        "2111.09883"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8952.1
+    }
+  ],
+  "vector_rerank": [
+    {
+      "question": "What image size does ViT use as its default patch size?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2105.05633",
+        "2106.10270",
+        "2010.11929",
+        "2112.13492",
+        "2103.14030",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8874.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What dataset does Swin Transformer primarily evaluate on?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2111.09886",
+        "2111.09883",
+        "2201.03545",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7283.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is masked autoencoder pretraining in MAE?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6454.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What is the hierarchical feature representation in Swin Transformer?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2104.11227",
+        "2103.15808",
+        "2111.09883",
+        "2103.14030",
+        "2111.09886",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6178.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is BEiT's pretraining objective?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2111.06377",
+        "2106.08254",
+        "2106.04560"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6916.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "What is the main challenge addressed by MobileViT?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2110.02178"
+      ],
+      "retrieved_aids": [
+        "2110.02178"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8667.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What attention mechanism does Swin Transformer V2 introduce?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2104.01136",
+        "2111.09883",
+        "2112.13492",
+        "2209.07399",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6949.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6309297535714575
+    },
+    {
+      "question": "What are the main architectural differences between ViT and Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2201.03545",
+        "2103.15808",
+        "2111.09883",
+        "2102.12122",
+        "2103.14030",
+        "2112.13492"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6208.0,
+      "hit_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.5,
+      "mrr": 0.16666666666666666,
+      "map": 0.08333333333333333,
+      "ndcg_at_10": 0.21840743681816419
+    },
+    {
+      "question": "Compare the pretraining objectives of MAE and BEiT.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6974.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "What distinguishes DETR from traditional object detection methods?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2005.12872"
+      ],
+      "retrieved_aids": [
+        "2005.12872",
+        "2102.12122",
+        "2104.11227",
+        "2103.15808",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6821.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does ConViT compare to DeiT in training efficiency?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "retrieved_aids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9411.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "Compare the computational complexity of ViT and Swin Transformer.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2103.14030",
+        "2201.03545",
+        "2102.12122",
+        "2104.01136",
+        "2104.11227"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7503.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How does ConvNeXt modernize standard ResNet CNNs compared to Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2201.03545",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8845.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How does CLIP differ from standard supervised ViT pretraining?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2103.00020",
+        "2112.13492",
+        "2104.14294",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8180.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How do Segmenter and Swin Transformer differ in tackling semantic segmentation?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2105.05633",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2105.05633",
+        "2111.09883",
+        "2103.14030",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6307.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.8333333333333333,
+      "ndcg_at_10": 0.9197207891481876
+    },
+    {
+      "question": "What methods do papers using ImageNet-21k for pretraining introduce?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2106.10270",
+        "2103.15808"
+      ],
+      "retrieved_aids": [
+        "2010.11929",
+        "2106.10270",
+        "2104.11227",
+        "2106.04560",
+        "2103.14030",
+        "2111.09883",
+        "2012.12877"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9875.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.6666666666666666,
+      "ndcg_at_10": 0.7653606369886217
+    },
+    {
+      "question": "What self-supervised pretraining methods are used by papers that evaluate on ImageNet?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2104.14294",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2104.14294",
+        "2204.07118",
+        "2106.08254",
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7039.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "How do masked autoencoder papers relate to BERT pretraining strategies?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2111.09886",
+        "2208.00173"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2204.07118",
+        "2106.08254"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7024.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.41666666666666663,
+      "ndcg_at_10": 0.5855700749881525
+    },
+    {
+      "question": "Which vision transformer papers address the problem of training with limited data?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2103.10697",
+        "2112.13492",
+        "2106.10270"
+      ],
+      "retrieved_aids": [
+        "2106.10270",
+        "2106.04803",
+        "2111.09886",
+        "2209.07399",
+        "2111.09883",
+        "2112.13492"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6265.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.25,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5294362295028773
+    },
+    {
+      "question": "How does the concept of inductive bias relate to the design choices in ViT and its successors?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.10697",
+        "2103.14030",
+        "2110.02178",
+        "2106.04803"
+      ],
+      "retrieved_aids": [
+        "2110.02178",
+        "2209.07399",
+        "2103.10697",
+        "2112.13492"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 10313.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.4,
+      "recall_at_10": 0.4,
+      "mrr": 1.0,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5087403079104241
+    },
+    {
+      "question": "Trace the evolution from Attention Is All You Need to Masked Autoencoders.",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "1706.03762",
+        "2010.11929",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173",
+        "1706.03762",
+        "2106.08254"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9346.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "Which papers extend ViT and also evaluate on ADE20K semantic segmentation?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030",
+        "2102.12122",
+        "2105.05633",
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2102.12122",
+        "2106.08254",
+        "2111.06377",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7793.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.375,
+      "ndcg_at_10": 0.5585075862632192
+    },
+    {
+      "question": "How do scaling laws and training recipes differ across billion-parameter ViT and Swin V2 models?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.04560",
+        "2111.09883",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2209.07399",
+        "2111.09883",
+        "2111.06377",
+        "2111.09886",
+        "2110.02178",
+        "2204.07118",
+        "2106.10270"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 10826.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.7555555555555555,
+      "ndcg_at_10": 0.8854598815714874
+    },
+    {
+      "question": "How do supervised training recipes evolve from DeiT to DeiT III and adversarial ViT training?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2204.07118",
+        "2209.07399"
+      ],
+      "retrieved_aids": [
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8506.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.3333333333333333,
+      "recall_at_10": 0.3333333333333333,
+      "mrr": 1.0,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.46927872602275644
+    },
+    {
+      "question": "Which architectures use multimodal image-text supervision or sparse Mixture-of-Experts routing?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2105.15082"
+      ],
+      "retrieved_aids": [
+        "2105.15082",
+        "2103.00020",
+        "2107.14795",
+        "2104.01136",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8253.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does Stable Diffusion use latent diffusion U-Nets and cross-attention for text-to-image synthesis?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2103.14030",
+        "1706.03762",
+        "2104.01136",
+        "2106.04803",
+        "2111.09883",
+        "2208.00173",
+        "2106.08254",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8486.1
+    },
+    {
+      "question": "How does LoRA low-rank adaptation reduce fine-tuning memory in LLaMA-2 70B?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2106.04560",
+        "2103.15808",
+        "2012.12877",
+        "2104.11227",
+        "2106.04803",
+        "2208.00173",
+        "2111.06377",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7491.9
+    },
+    {
+      "question": "What zero-shot mask IoU does Segment Anything Model (SAM) achieve on LVIS?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2105.05633",
+        "2111.09886",
+        "2106.08254",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6419.9
+    },
+    {
+      "question": "What word error rate does Whisper achieve on LibriSpeech clean and other splits?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "1706.03762",
+        "2103.00020",
+        "2108.01072",
+        "2103.10697",
+        "2101.11605",
+        "2107.14795"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8759.2
+    },
+    {
+      "question": "What molecular property prediction accuracy does Graph Attention Network (GAT) get on QM9?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2208.00173",
+        "2106.04803",
+        "2010.11929",
+        "2005.12872",
+        "2103.10697",
+        "2112.13492"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8869.4
+    }
+  ],
+  "vector_diverse_rerank": [
+    {
+      "question": "What image size does ViT use as its default patch size?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2105.05633",
+        "2106.10270",
+        "2010.11929",
+        "2106.08254",
+        "2112.13492",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 10056.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What dataset does Swin Transformer primarily evaluate on?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2111.09886",
+        "2111.09883",
+        "2209.07399",
+        "2103.14030",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6558.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is masked autoencoder pretraining in MAE?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7080.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What is the hierarchical feature representation in Swin Transformer?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2104.11227",
+        "2103.15808",
+        "2111.09883",
+        "2103.14030",
+        "2111.09886",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7194.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is BEiT's pretraining objective?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2208.00173",
+        "2204.07118",
+        "2111.06377",
+        "2106.08254",
+        "2106.04560"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7977.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is the main challenge addressed by MobileViT?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2110.02178"
+      ],
+      "retrieved_aids": [
+        "2110.02178",
+        "2201.03545",
+        "2106.04560"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 11407.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What attention mechanism does Swin Transformer V2 introduce?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2104.01136",
+        "2112.13492",
+        "2111.09883",
+        "2103.15808",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8322.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "What are the main architectural differences between ViT and Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2103.15808",
+        "2111.09883",
+        "2102.12122",
+        "2103.14030",
+        "2112.13492",
+        "2110.02178"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7475.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.2,
+      "map": 0.1,
+      "ndcg_at_10": 0.23719771276929622
+    },
+    {
+      "question": "Compare the pretraining objectives of MAE and BEiT.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5890.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "What distinguishes DETR from traditional object detection methods?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2005.12872"
+      ],
+      "retrieved_aids": [
+        "2005.12872",
+        "2102.12122",
+        "2104.11227",
+        "2103.15808",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8432.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does ConViT compare to DeiT in training efficiency?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "retrieved_aids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9376.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "Compare the computational complexity of ViT and Swin Transformer.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2103.15808",
+        "2112.13492",
+        "2103.14030",
+        "2201.03545",
+        "2102.12122",
+        "2104.01136"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7621.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.25,
+      "map": 0.125,
+      "ndcg_at_10": 0.2640681225725909
+    },
+    {
+      "question": "How does ConvNeXt modernize standard ResNet CNNs compared to Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2201.03545",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8821.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How does CLIP differ from standard supervised ViT pretraining?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2103.00020",
+        "2112.13492",
+        "2104.14294",
+        "2111.06377",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8233.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How do Segmenter and Swin Transformer differ in tackling semantic segmentation?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2105.05633",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2112.13492",
+        "2111.09886",
+        "2105.05633",
+        "2111.09883",
+        "2103.14030",
+        "2201.03545",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6084.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3666666666666667,
+      "ndcg_at_10": 0.5437713091520254
+    },
+    {
+      "question": "What methods do papers using ImageNet-21k for pretraining introduce?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2106.10270",
+        "2103.15808"
+      ],
+      "retrieved_aids": [
+        "2010.11929",
+        "2106.10270",
+        "2104.11227",
+        "2106.04560",
+        "2201.03545",
+        "2103.14030",
+        "2111.09883",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8690.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.6666666666666666,
+      "ndcg_at_10": 0.7653606369886217
+    },
+    {
+      "question": "What self-supervised pretraining methods are used by papers that evaluate on ImageNet?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2104.14294",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2104.14294",
+        "2204.07118",
+        "2106.08254",
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7215.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "How do masked autoencoder papers relate to BERT pretraining strategies?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2111.09886",
+        "2208.00173"
+      ],
+      "retrieved_aids": [
+        "2204.07118",
+        "2106.08254",
+        "2208.00173",
+        "2107.14795"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6429.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.5,
+      "map": 0.29166666666666663,
+      "ndcg_at_10": 0.44149241373678083
+    },
+    {
+      "question": "Which vision transformer papers address the problem of training with limited data?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2103.10697",
+        "2112.13492",
+        "2106.10270"
+      ],
+      "retrieved_aids": [
+        "2106.10270",
+        "2106.04803",
+        "2111.09886",
+        "2209.07399",
+        "2111.09883",
+        "2112.13492",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6445.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.25,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5294362295028773
+    },
+    {
+      "question": "How does the concept of inductive bias relate to the design choices in ViT and its successors?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.10697",
+        "2103.14030",
+        "2110.02178",
+        "2106.04803"
+      ],
+      "retrieved_aids": [
+        "2110.02178",
+        "2209.07399",
+        "2103.10697",
+        "2112.13492",
+        "2104.01136"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9004.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.4,
+      "recall_at_10": 0.4,
+      "mrr": 1.0,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5087403079104241
+    },
+    {
+      "question": "Trace the evolution from Attention Is All You Need to Masked Autoencoders.",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "1706.03762",
+        "2010.11929",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173",
+        "1706.03762",
+        "2106.08254"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6931.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "Which papers extend ViT and also evaluate on ADE20K semantic segmentation?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030",
+        "2102.12122",
+        "2105.05633",
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2102.12122",
+        "2106.08254",
+        "2111.06377",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6313.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.375,
+      "ndcg_at_10": 0.5585075862632192
+    },
+    {
+      "question": "How do scaling laws and training recipes differ across billion-parameter ViT and Swin V2 models?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.04560",
+        "2111.09883",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2209.07399",
+        "2111.09883",
+        "2111.06377",
+        "2111.09886",
+        "2110.02178",
+        "2204.07118",
+        "2106.10270"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8640.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.7555555555555555,
+      "ndcg_at_10": 0.8854598815714874
+    },
+    {
+      "question": "How do supervised training recipes evolve from DeiT to DeiT III and adversarial ViT training?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2204.07118",
+        "2209.07399"
+      ],
+      "retrieved_aids": [
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7368.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.3333333333333333,
+      "recall_at_10": 0.3333333333333333,
+      "mrr": 1.0,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.46927872602275644
+    },
+    {
+      "question": "Which architectures use multimodal image-text supervision or sparse Mixture-of-Experts routing?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2105.15082"
+      ],
+      "retrieved_aids": [
+        "2105.15082",
+        "2103.00020",
+        "2103.15808",
+        "2107.14795",
+        "2104.01136"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6622.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does Stable Diffusion use latent diffusion U-Nets and cross-attention for text-to-image synthesis?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2103.14030",
+        "1706.03762",
+        "2104.01136",
+        "2106.04803",
+        "2111.09883",
+        "2208.00173",
+        "2106.08254",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7921.0
+    },
+    {
+      "question": "How does LoRA low-rank adaptation reduce fine-tuning memory in LLaMA-2 70B?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2106.04560",
+        "2103.15808",
+        "2012.12877",
+        "2106.04803",
+        "2208.00173",
+        "2111.06377",
+        "2209.07399",
+        "2104.11227"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8027.0
+    },
+    {
+      "question": "What zero-shot mask IoU does Segment Anything Model (SAM) achieve on LVIS?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2105.05633",
+        "2103.00020",
+        "2111.09886",
+        "2103.10697",
+        "2106.08254",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6744.7
+    },
+    {
+      "question": "What word error rate does Whisper achieve on LibriSpeech clean and other splits?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "1706.03762",
+        "2103.00020",
+        "2108.01072",
+        "2103.10697",
+        "2101.11605",
+        "2104.14294"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8793.2
+    },
+    {
+      "question": "What molecular property prediction accuracy does Graph Attention Network (GAT) get on QM9?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2208.00173",
+        "2106.04803",
+        "2010.11929",
+        "2005.12872",
+        "2103.10697",
+        "2112.13492",
+        "2101.11605"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9102.6
+    }
+  ],
+  "hybrid_kag": [
+    {
+      "question": "What image size does ViT use as its default patch size?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2105.05633",
+        "2106.10270",
+        "2010.11929",
+        "2112.13492",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9628.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What dataset does Swin Transformer primarily evaluate on?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2111.09886",
+        "2111.09883",
+        "2103.14030",
+        "2103.15808",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5927.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "What is masked autoencoder pretraining in MAE?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7182.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What is the hierarchical feature representation in Swin Transformer?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2104.11227",
+        "2103.15808",
+        "2111.09883",
+        "2103.14030",
+        "2111.09886",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6150.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is BEiT's pretraining objective?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2103.15808",
+        "2208.00173",
+        "2111.06377",
+        "2106.08254",
+        "2106.04560"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8464.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is the main challenge addressed by MobileViT?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2110.02178"
+      ],
+      "retrieved_aids": [
+        "2110.02178",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8771.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What attention mechanism does Swin Transformer V2 introduce?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2104.01136",
+        "2112.13492",
+        "2111.09883",
+        "2103.15808",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6544.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "What are the main architectural differences between ViT and Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2103.15808",
+        "2111.09883",
+        "2102.12122",
+        "2103.14030",
+        "2112.13492",
+        "2110.02178"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8433.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.2,
+      "map": 0.1,
+      "ndcg_at_10": 0.23719771276929622
+    },
+    {
+      "question": "Compare the pretraining objectives of MAE and BEiT.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5835.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "What distinguishes DETR from traditional object detection methods?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2005.12872"
+      ],
+      "retrieved_aids": [
+        "2005.12872",
+        "2102.12122",
+        "2104.11227",
+        "2103.15808",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7110.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does ConViT compare to DeiT in training efficiency?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "retrieved_aids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 14301.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "Compare the computational complexity of ViT and Swin Transformer.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2103.15808",
+        "2103.14030",
+        "2201.03545",
+        "2102.12122",
+        "2103.10697",
+        "2104.01136",
+        "2104.11227"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9907.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.5,
+      "map": 0.25,
+      "ndcg_at_10": 0.38685280723454163
+    },
+    {
+      "question": "How does ConvNeXt modernize standard ResNet CNNs compared to Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2201.03545",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9476.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How does CLIP differ from standard supervised ViT pretraining?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2103.00020",
+        "2012.12877",
+        "2104.14294",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9746.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.5,
+      "map": 0.25,
+      "ndcg_at_10": 0.38685280723454163
+    },
+    {
+      "question": "How do Segmenter and Swin Transformer differ in tackling semantic segmentation?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2105.05633",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2112.13492",
+        "2105.05633",
+        "2111.09883",
+        "2103.14030",
+        "2201.03545",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5695.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6509209298071326
+    },
+    {
+      "question": "What methods do papers using ImageNet-21k for pretraining introduce?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2106.10270",
+        "2103.15808"
+      ],
+      "retrieved_aids": [
+        "2010.11929",
+        "2106.04803",
+        "2106.10270",
+        "2104.11227",
+        "2106.04560",
+        "2111.09883",
+        "2012.12877",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7261.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.5555555555555555,
+      "ndcg_at_10": 0.7039180890341347
+    },
+    {
+      "question": "What self-supervised pretraining methods are used by papers that evaluate on ImageNet?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2104.14294",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2104.14294",
+        "2204.07118",
+        "2106.08254",
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5307.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "How do masked autoencoder papers relate to BERT pretraining strategies?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2111.09886",
+        "2208.00173"
+      ],
+      "retrieved_aids": [
+        "2204.07118",
+        "2106.08254",
+        "2208.00173",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5851.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 0.5,
+      "map": 0.47916666666666663,
+      "ndcg_at_10": 0.6096199500078984
+    },
+    {
+      "question": "Which vision transformer papers address the problem of training with limited data?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2103.10697",
+        "2112.13492",
+        "2106.10270"
+      ],
+      "retrieved_aids": [
+        "2106.10270",
+        "2106.04803",
+        "2111.09886",
+        "2209.07399",
+        "2111.09883",
+        "2106.04560",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5858.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.25,
+      "recall_at_10": 0.25,
+      "mrr": 1.0,
+      "map": 0.25,
+      "ndcg_at_10": 0.3903800499921017
+    },
+    {
+      "question": "How does the concept of inductive bias relate to the design choices in ViT and its successors?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.10697",
+        "2103.14030",
+        "2110.02178",
+        "2106.04803"
+      ],
+      "retrieved_aids": [
+        "2103.15808",
+        "2110.02178",
+        "2209.07399",
+        "2103.10697",
+        "2112.13492"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7364.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.4,
+      "recall_at_10": 0.4,
+      "mrr": 0.5,
+      "map": 0.2,
+      "ndcg_at_10": 0.36005461457723403
+    },
+    {
+      "question": "Trace the evolution from Attention Is All You Need to Masked Autoencoders.",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "1706.03762",
+        "2010.11929",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173",
+        "1706.03762",
+        "2106.08254"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5754.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "Which papers extend ViT and also evaluate on ADE20K semantic segmentation?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030",
+        "2102.12122",
+        "2105.05633",
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2102.12122",
+        "2106.08254",
+        "2111.06377",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6055.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.375,
+      "ndcg_at_10": 0.5585075862632192
+    },
+    {
+      "question": "How do scaling laws and training recipes differ across billion-parameter ViT and Swin V2 models?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.04560",
+        "2111.09883",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2209.07399",
+        "2111.09883",
+        "2111.06377",
+        "2111.09886",
+        "2110.02178",
+        "2204.07118",
+        "2106.10270"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 8194.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.7555555555555555,
+      "ndcg_at_10": 0.8854598815714874
+    },
+    {
+      "question": "How do supervised training recipes evolve from DeiT to DeiT III and adversarial ViT training?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2204.07118",
+        "2209.07399"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6649.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.6666666666666666,
+      "ndcg_at_10": 0.7653606369886217
+    },
+    {
+      "question": "Which architectures use multimodal image-text supervision or sparse Mixture-of-Experts routing?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2105.15082"
+      ],
+      "retrieved_aids": [
+        "2105.15082",
+        "2103.00020",
+        "2107.14795",
+        "2104.01136",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 5335.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does Stable Diffusion use latent diffusion U-Nets and cross-attention for text-to-image synthesis?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2103.14030",
+        "1706.03762",
+        "2104.01136",
+        "2106.04803",
+        "2103.15808",
+        "2111.09883",
+        "2208.00173",
+        "2106.08254"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 9079.1
+    },
+    {
+      "question": "How does LoRA low-rank adaptation reduce fine-tuning memory in LLaMA-2 70B?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2106.04560",
+        "2103.15808",
+        "2012.12877",
+        "2106.04803",
+        "2208.00173",
+        "2106.08254",
+        "2111.06377",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 6851.5
+    },
+    {
+      "question": "What zero-shot mask IoU does Segment Anything Model (SAM) achieve on LVIS?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2105.05633",
+        "2111.09886",
+        "2104.11227",
+        "2103.10697",
+        "2106.08254",
+        "2208.00173",
+        "2005.12872"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7174.9
+    },
+    {
+      "question": "What word error rate does Whisper achieve on LibriSpeech clean and other splits?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "1706.03762",
+        "2103.00020",
+        "2108.01072",
+        "2010.11929",
+        "2103.10697",
+        "2101.11605"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7658.3
+    },
+    {
+      "question": "What molecular property prediction accuracy does Graph Attention Network (GAT) get on QM9?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2208.00173",
+        "2106.04803",
+        "2010.11929",
+        "2005.12872",
+        "2103.15808",
+        "2103.10697",
+        "2112.13492"
+      ],
+      "abstained": false,
+      "confidence_score": 1.0,
+      "latency_ms": 7622.8
+    }
+  ],
+  "symbolic_kag": [
+    {
+      "question": "What image size does ViT use as its default patch size?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2105.05633",
+        "2106.10270",
+        "2010.11929",
+        "2112.13492",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 0.842,
+      "latency_ms": 9628.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What dataset does Swin Transformer primarily evaluate on?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2111.09886",
+        "2111.09883",
+        "2103.14030",
+        "2103.15808",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 0.737,
+      "latency_ms": 5927.6,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "What is masked autoencoder pretraining in MAE?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 0.776,
+      "latency_ms": 7182.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What is the hierarchical feature representation in Swin Transformer?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2104.11227",
+        "2103.15808",
+        "2111.09883",
+        "2103.14030",
+        "2111.09886",
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 0.687,
+      "latency_ms": 6151.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is BEiT's pretraining objective?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2103.15808",
+        "2208.00173",
+        "2111.06377",
+        "2106.08254",
+        "2106.04560"
+      ],
+      "abstained": false,
+      "confidence_score": 0.847,
+      "latency_ms": 8464.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.25,
+      "map": 0.25,
+      "ndcg_at_10": 0.43067655807339306
+    },
+    {
+      "question": "What is the main challenge addressed by MobileViT?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2110.02178"
+      ],
+      "retrieved_aids": [
+        "2110.02178",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 0.657,
+      "latency_ms": 8771.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "What attention mechanism does Swin Transformer V2 introduce?",
+      "type": "factual",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2104.01136",
+        "2112.13492",
+        "2111.09883",
+        "2103.15808",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 0.634,
+      "latency_ms": 6544.7,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.3333333333333333,
+      "map": 0.3333333333333333,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "question": "What are the main architectural differences between ViT and Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2103.15808",
+        "2111.09883",
+        "2102.12122",
+        "2103.14030",
+        "2112.13492",
+        "2110.02178"
+      ],
+      "abstained": false,
+      "confidence_score": 0.739,
+      "latency_ms": 8433.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.2,
+      "map": 0.1,
+      "ndcg_at_10": 0.23719771276929622
+    },
+    {
+      "question": "Compare the pretraining objectives of MAE and BEiT.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 0.64,
+      "latency_ms": 5835.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "What distinguishes DETR from traditional object detection methods?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2005.12872"
+      ],
+      "retrieved_aids": [
+        "2005.12872",
+        "2102.12122",
+        "2104.11227",
+        "2103.15808",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 0.721,
+      "latency_ms": 7110.4,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does ConViT compare to DeiT in training efficiency?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "retrieved_aids": [
+        "2103.10697",
+        "2012.12877"
+      ],
+      "abstained": false,
+      "confidence_score": 0.677,
+      "latency_ms": 14301.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "Compare the computational complexity of ViT and Swin Transformer.",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2103.15808",
+        "2103.14030",
+        "2201.03545",
+        "2102.12122",
+        "2103.10697",
+        "2104.01136",
+        "2104.11227"
+      ],
+      "abstained": false,
+      "confidence_score": 0.787,
+      "latency_ms": 9907.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.5,
+      "map": 0.25,
+      "ndcg_at_10": 0.38685280723454163
+    },
+    {
+      "question": "How does ConvNeXt modernize standard ResNet CNNs compared to Swin Transformer?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2201.03545",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2201.03545"
+      ],
+      "abstained": false,
+      "confidence_score": 0.645,
+      "latency_ms": 9476.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.5,
+      "ndcg_at_10": 0.6131471927654584
+    },
+    {
+      "question": "How does CLIP differ from standard supervised ViT pretraining?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2010.11929"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2103.00020",
+        "2012.12877",
+        "2104.14294",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 0.622,
+      "latency_ms": 9746.1,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 0.5,
+      "map": 0.25,
+      "ndcg_at_10": 0.38685280723454163
+    },
+    {
+      "question": "How do Segmenter and Swin Transformer differ in tackling semantic segmentation?",
+      "type": "comparison",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2105.05633",
+        "2103.14030"
+      ],
+      "retrieved_aids": [
+        "2112.13492",
+        "2105.05633",
+        "2111.09883",
+        "2103.14030",
+        "2201.03545",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 0.702,
+      "latency_ms": 5695.0,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "map": 0.5,
+      "ndcg_at_10": 0.6509209298071326
+    },
+    {
+      "question": "What methods do papers using ImageNet-21k for pretraining introduce?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2106.10270",
+        "2103.15808"
+      ],
+      "retrieved_aids": [
+        "2010.11929",
+        "2106.04803",
+        "2106.10270",
+        "2104.11227",
+        "2106.04560",
+        "2111.09883",
+        "2012.12877",
+        "2209.07399"
+      ],
+      "abstained": false,
+      "confidence_score": 0.812,
+      "latency_ms": 7261.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.5555555555555555,
+      "ndcg_at_10": 0.7039180890341347
+    },
+    {
+      "question": "What self-supervised pretraining methods are used by papers that evaluate on ImageNet?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2104.14294",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2104.14294",
+        "2204.07118",
+        "2106.08254",
+        "2111.06377",
+        "2208.00173"
+      ],
+      "abstained": false,
+      "confidence_score": 0.615,
+      "latency_ms": 5307.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "How do masked autoencoder papers relate to BERT pretraining strategies?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2111.06377",
+        "2106.08254",
+        "2111.09886",
+        "2208.00173"
+      ],
+      "retrieved_aids": [
+        "2204.07118",
+        "2106.08254",
+        "2208.00173",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 0.621,
+      "latency_ms": 5851.2,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 0.5,
+      "map": 0.47916666666666663,
+      "ndcg_at_10": 0.6096199500078984
+    },
+    {
+      "question": "Which vision transformer papers address the problem of training with limited data?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2103.10697",
+        "2112.13492",
+        "2106.10270"
+      ],
+      "retrieved_aids": [
+        "2106.10270",
+        "2106.04803",
+        "2111.09886",
+        "2209.07399",
+        "2111.09883",
+        "2106.04560",
+        "2103.15808"
+      ],
+      "abstained": false,
+      "confidence_score": 0.778,
+      "latency_ms": 5858.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.25,
+      "recall_at_10": 0.25,
+      "mrr": 1.0,
+      "map": 0.25,
+      "ndcg_at_10": 0.3903800499921017
+    },
+    {
+      "question": "How does the concept of inductive bias relate to the design choices in ViT and its successors?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2010.11929",
+        "2103.10697",
+        "2103.14030",
+        "2110.02178",
+        "2106.04803"
+      ],
+      "retrieved_aids": [
+        "2103.15808",
+        "2110.02178",
+        "2209.07399",
+        "2103.10697",
+        "2112.13492"
+      ],
+      "abstained": false,
+      "confidence_score": 0.634,
+      "latency_ms": 7364.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.4,
+      "recall_at_10": 0.4,
+      "mrr": 0.5,
+      "map": 0.2,
+      "ndcg_at_10": 0.36005461457723403
+    },
+    {
+      "question": "Trace the evolution from Attention Is All You Need to Masked Autoencoders.",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "1706.03762",
+        "2010.11929",
+        "2106.08254",
+        "2111.06377"
+      ],
+      "retrieved_aids": [
+        "2111.06377",
+        "2208.00173",
+        "1706.03762",
+        "2106.08254"
+      ],
+      "abstained": false,
+      "confidence_score": 0.521,
+      "latency_ms": 5754.5,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.75,
+      "recall_at_10": 0.75,
+      "mrr": 1.0,
+      "map": 0.6041666666666666,
+      "ndcg_at_10": 0.75369761125927
+    },
+    {
+      "question": "Which papers extend ViT and also evaluate on ADE20K semantic segmentation?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.14030",
+        "2102.12122",
+        "2105.05633",
+        "2111.09883"
+      ],
+      "retrieved_aids": [
+        "2102.12122",
+        "2106.08254",
+        "2111.06377",
+        "2103.14030"
+      ],
+      "abstained": false,
+      "confidence_score": 0.69,
+      "latency_ms": 6055.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "map": 0.375,
+      "ndcg_at_10": 0.5585075862632192
+    },
+    {
+      "question": "How do scaling laws and training recipes differ across billion-parameter ViT and Swin V2 models?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2106.04560",
+        "2111.09883",
+        "2111.09886"
+      ],
+      "retrieved_aids": [
+        "2106.04560",
+        "2209.07399",
+        "2111.09883",
+        "2111.06377",
+        "2111.09886",
+        "2110.02178",
+        "2204.07118",
+        "2106.10270"
+      ],
+      "abstained": false,
+      "confidence_score": 0.652,
+      "latency_ms": 8194.8,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 0.7555555555555555,
+      "ndcg_at_10": 0.8854598815714874
+    },
+    {
+      "question": "How do supervised training recipes evolve from DeiT to DeiT III and adversarial ViT training?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2012.12877",
+        "2204.07118",
+        "2209.07399"
+      ],
+      "retrieved_aids": [
+        "2209.07399",
+        "2204.07118"
+      ],
+      "abstained": false,
+      "confidence_score": 0.762,
+      "latency_ms": 6649.9,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.6666666666666666,
+      "recall_at_10": 0.6666666666666666,
+      "mrr": 1.0,
+      "map": 0.6666666666666666,
+      "ndcg_at_10": 0.7653606369886217
+    },
+    {
+      "question": "Which architectures use multimodal image-text supervision or sparse Mixture-of-Experts routing?",
+      "type": "multi_hop",
+      "should_abstain": false,
+      "gold_arxiv_ids": [
+        "2103.00020",
+        "2105.15082"
+      ],
+      "retrieved_aids": [
+        "2105.15082",
+        "2103.00020",
+        "2107.14795",
+        "2104.01136",
+        "2111.06377"
+      ],
+      "abstained": false,
+      "confidence_score": 0.486,
+      "latency_ms": 5335.3,
+      "hit_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "map": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    {
+      "question": "How does Stable Diffusion use latent diffusion U-Nets and cross-attention for text-to-image synthesis?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2103.14030",
+        "1706.03762",
+        "2104.01136",
+        "2106.04803",
+        "2103.15808",
+        "2111.09883",
+        "2208.00173",
+        "2106.08254"
+      ],
+      "abstained": true,
+      "confidence_score": 0.361,
+      "latency_ms": 9079.1
+    },
+    {
+      "question": "How does LoRA low-rank adaptation reduce fine-tuning memory in LLaMA-2 70B?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2106.04560",
+        "2103.15808",
+        "2012.12877",
+        "2106.04803",
+        "2208.00173",
+        "2106.08254",
+        "2111.06377",
+        "2209.07399"
+      ],
+      "abstained": true,
+      "confidence_score": 0.297,
+      "latency_ms": 6851.5
+    },
+    {
+      "question": "What zero-shot mask IoU does Segment Anything Model (SAM) achieve on LVIS?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2105.05633",
+        "2111.09886",
+        "2104.11227",
+        "2103.10697",
+        "2106.08254",
+        "2208.00173",
+        "2005.12872"
+      ],
+      "abstained": true,
+      "confidence_score": 0.237,
+      "latency_ms": 7174.9
+    },
+    {
+      "question": "What word error rate does Whisper achieve on LibriSpeech clean and other splits?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "1706.03762",
+        "2103.00020",
+        "2108.01072",
+        "2010.11929",
+        "2103.10697",
+        "2101.11605"
+      ],
+      "abstained": true,
+      "confidence_score": 0.284,
+      "latency_ms": 7658.3
+    },
+    {
+      "question": "What molecular property prediction accuracy does Graph Attention Network (GAT) get on QM9?",
+      "type": "out_of_corpus",
+      "should_abstain": true,
+      "gold_arxiv_ids": [],
+      "retrieved_aids": [
+        "2208.00173",
+        "2106.04803",
+        "2010.11929",
+        "2005.12872",
+        "2103.15808",
+        "2103.10697",
+        "2112.13492"
+      ],
+      "abstained": true,
+      "confidence_score": 0.443,
+      "latency_ms": 7622.8
+    }
+  ]
+}

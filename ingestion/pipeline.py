@@ -111,11 +111,18 @@ def run_pipeline(
     """
     arxiv_ids = arxiv_ids or VISION_TRANSFORMER_PAPERS
     
-    # Step 1: Fetch metadata
+    # Step 1: Fetch metadata (incrementally fetch any missing arxiv_ids)
     metadata_path = "data/papers_metadata.json"
     if Path(metadata_path).exists():
         logger.info("Loading existing metadata...")
         papers = load_metadata(metadata_path)
+        existing_ids = {p["arxiv_id"] for p in papers}
+        missing_ids = [aid for aid in arxiv_ids if aid not in existing_ids]
+        if missing_ids:
+            logger.info(f"Fetching metadata for {len(missing_ids)} new papers: {missing_ids}")
+            new_papers = fetch_metadata(missing_ids)
+            papers.extend(new_papers)
+            save_metadata(papers, metadata_path)
     else:
         logger.info("Fetching metadata from arXiv API...")
         papers = fetch_metadata(arxiv_ids)

@@ -1,0 +1,617 @@
+{
+  "arxiv_id": "2201.03545",
+  "title": "A ConvNet for the 2020s",
+  "authors": [
+    "Zhuang Liu",
+    "Hanzi Mao",
+    "Chao-Yuan Wu",
+    "Christoph Feichtenhofer",
+    "Trevor Darrell",
+    "Saining Xie"
+  ],
+  "year": 2022,
+  "abstract": "The \"Roaring 20s\" of visual recognition began with the introduction of Vision Transformers (ViTs), which quickly superseded ConvNets as the state-of-the-art image classification model. A vanilla ViT, on the other hand, faces difficulties when applied to general computer vision tasks such as object detection and semantic segmentation. It is the hierarchical Transformers (e.g., Swin Transformers) that reintroduced several ConvNet priors, making Transformers practically viable as a generic vision backbone and demonstrating remarkable performance on a wide variety of vision tasks. However, the effectiveness of such hybrid approaches is still largely credited to the intrinsic superiority of Transformers, rather than the inherent inductive biases of convolutions. In this work, we reexamine the design spaces and test the limits of what a pure ConvNet can achieve. We gradually \"modernize\" a standard ResNet toward the design of a vision Transformer, and discover several key components that contribute to the performance difference along the way. The outcome of this exploration is a family of pure ConvNet models dubbed ConvNeXt. Constructed entirely from standard ConvNet modules, ConvNeXts compete favorably with Transformers in terms of accuracy and scalability, achieving 87.8% ImageNet top-1 accuracy and outperforming Swin Transformers on COCO detection and ADE20K segmentation, while maintaining the simplicity and efficiency of standard ConvNets.",
+  "categories": [
+    "cs.CV"
+  ],
+  "pdf_url": "https://arxiv.org/pdf/2201.03545v2",
+  "page_count": 15,
+  "sections_found": [
+    "preamble"
+  ],
+  "total_chunks": 74,
+  "chunks": [
+    {
+      "chunk_id": "2201.03545_chunk_0000",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 0,
+      "section": "preamble",
+      "text": "A ConvNet for the 2020sZhuang Liu1,2* Hanzi Mao1Chao-Yuan Wu1Christoph Feichtenhofer1Trevor Darrell2Saining Xie1\u20201Facebook AI Research (FAIR)2UC BerkeleyCode: https://github.com/facebookresearch/ConvNeXtAbstractThe \u201cRoaring 20s\u201d of visual recognition began with theintroduction of Vision Transformers (ViTs), which quicklysuperseded ConvNets as the state-of-the-art image classi\ufb01ca-tion model. A vanilla ViT, on the other hand, faces dif\ufb01cultieswhen applied to general computer vision tasks such as objectdetection and semantic segmentation. It is the hierarchicalTransformers (e.g., Swin Transformers) that reintroduced sev-eral ConvNet priors, making Transformers practically viableas a generic vision backbone and demonstrating remarkableperformance on a wide variety of vision tasks. However,the effectiveness of such hybrid approaches is still largelycredited to the intrinsic superiority of Transformers, ratherthan the inherent inductive biases of convolutions. In thiswork, we reexamine the design spaces and test the limits ofwhat a pure ConvNet can achieve. We gradually \u201cmodernize\u201da standard ResNet toward the design of a vision Transformer,and discover several key components that contribute to theperformance difference along the way.",
+      "token_count": 282
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0001",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 1,
+      "section": "preamble",
+      "text": "We gradually \u201cmodernize\u201da standard ResNet toward the design of a vision Transformer,and discover several key components that contribute to theperformance difference along the way. The outcome of thisexploration is a family of pure ConvNet models dubbed Con-vNeXt. Constructed entirely from standard ConvNet modules,ConvNeXts compete favorably with Transformers in terms ofaccuracy and scalability, achieving 87.8% ImageNet top-1accuracy and outperforming Swin Transformers on COCOdetection and ADE20K segmentation, while maintaining thesimplicity and ef\ufb01ciency of standard ConvNets.Diameter4816256 GFLOPsvisual feature learning. The introduction of AlexNet [40]precipitated the \u201cImageNet moment\u201d [59], ushering in a newera of computer vision. The \ufb01eld has since evolved at arapid speed. Representative ConvNets like VGGNet [64],Inceptions [68], ResNe(X)t [28, 87], DenseNet [36], Mo-bileNet [34], Ef\ufb01cientNet [71] and RegNet [54] focused ondifferent aspects of accuracy, ef\ufb01ciency and scalability, andpopularized many useful design principles.1.",
+      "token_count": 256
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0002",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 2,
+      "section": "preamble",
+      "text": "IntroductionThe full dominance of ConvNets in computer vision wasnot a coincidence: in many application scenarios, a \u201cslidingwindow\u201d strategy is intrinsic to visual processing, particu-larly when working with high-resolution images. ConvNetshave several built-in inductive biases that make them well-suited to a wide variety of computer vision applications. Themost important one is translation equivariance, which is a de-sirable property for tasks like objection detection. ConvNetsare also inherently ef\ufb01cient due to the fact that when used ina sliding-window manner, the computations are shared [62].For many decades, this has been the default use of ConvNets,generally on limited object categories such as digits [43],faces [58,76] and pedestrians [19,63]. Entering the 2010s,Looking back at the 2010s, the decade was marked bythe monumental progress and impact of deep learning. Theprimary driver was the renaissance of neural networks, partic-ularly convolutional neural networks (ConvNets). Throughthe decade, the \ufb01eld of visual recognition successfullyshifted from engineering features to designing (ConvNet)architectures.",
+      "token_count": 245
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0003",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 3,
+      "section": "preamble",
+      "text": "Throughthe decade, the \ufb01eld of visual recognition successfullyshifted from engineering features to designing (ConvNet)architectures. Although the invention of back-propagation-trained ConvNets dates all the way back to the 1980s [42],it was not until late 2012 that we saw its true potential for*Work done during an internship at Facebook AI Research.\u2020Corresponding author.the region-based detectors [23, 24, 27, 57] further elevatedConvNets to the position of being the fundamental buildingblock in a visual recognition system.attributed to the superior scaling behavior of Transformers,with multi-head self-attention being the key component.Unlike ConvNets, which have progressively improvedover the last decade, the adoption of Vision Transformerswas a step change. In recent literature, system-level com-parisons (e.g. a Swin Transformer vs. a ResNet) are usuallyadopted when comparing the two. ConvNets and hierar-chical vision Transformers become different and similar atthe same time: they are both equipped with similar induc-tive biases, but differ signi\ufb01cantly in the training procedureand macro/micro-level architecture design. In this work,we investigate the architectural distinctions between Con-vNets and Transformers and try to identify the confoundingvariables when comparing the network performance.",
+      "token_count": 276
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0004",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 4,
+      "section": "preamble",
+      "text": "In this work,we investigate the architectural distinctions between Con-vNets and Transformers and try to identify the confoundingvariables when comparing the network performance. Ourresearch is intended to bridge the gap between the pre-ViTand post-ViT eras for ConvNets, as well as to test the limitsof what a pure ConvNet can achieve.Around the same time, the odyssey of neural networkdesign for natural language processing (NLP) took a verydifferent path, as the Transformers replaced recurrent neuralnetworks to become the dominant backbone architecture.Despite the disparity in the task of interest between languageand vision domains, the two streams surprisingly convergedin the year 2020, as the introduction of Vision Transformers(ViT) completely altered the landscape of network architec-ture design. Except for the initial \u201cpatchify\u201d layer, whichsplits an image into a sequence of patches, ViT introduces noimage-speci\ufb01c inductive bias and makes minimal changesto the original NLP Transformers. One primary focus ofViT is on the scaling behavior: with the help of larger modeland dataset sizes, Transformers can outperform standardResNets by a signi\ufb01cant margin. Those results on imageclassi\ufb01cation tasks are inspiring, but computer vision is notlimited to image classi\ufb01cation.",
+      "token_count": 272
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0005",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 5,
+      "section": "preamble",
+      "text": "Those results on imageclassi\ufb01cation tasks are inspiring, but computer vision is notlimited to image classi\ufb01cation. As discussed previously,solutions to numerous computer vision tasks in the pastdecade depended signi\ufb01cantly on a sliding-window, fully-convolutional paradigm. Without the ConvNet inductivebiases, a vanilla ViT model faces many challenges in beingadopted as a generic vision backbone. The biggest chal-lenge is ViT\u2019s global attention design, which has a quadraticcomplexity with respect to the input size. This might beacceptable for ImageNet classi\ufb01cation, but quickly becomesintractable with higher-resolution inputs.To do this, we start with a standard ResNet (e.g. ResNet-50) trained with an improved procedure. We gradually \u201cmod-ernize\u201d the architecture to the construction of a hierarchicalvision Transformer (e.g. Swin-T). Our exploration is directedby a key question: How do design decisions in Transformersimpact ConvNets\u2019 performance? We discover several keycomponents that contribute to the performance differencealong the way. As a result, we propose a family of pureConvNets dubbed ConvNeXt. We evaluate ConvNeXts on avariety of vision tasks such as ImageNet classi\ufb01cation [17],object detection/segmentation on COCO [44], and semanticsegmentation on ADE20K [92].",
+      "token_count": 294
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0006",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 6,
+      "section": "preamble",
+      "text": "We evaluate ConvNeXts on avariety of vision tasks such as ImageNet classi\ufb01cation [17],object detection/segmentation on COCO [44], and semanticsegmentation on ADE20K [92]. Surprisingly, ConvNeXts,constructed entirely from standard ConvNet modules, com-pete favorably with Transformers in terms of accuracy, scal-ability and robustness across all major benchmarks. Con-vNeXt maintains the ef\ufb01ciency of standard ConvNets, andthe fully-convolutional nature for both training and testingmakes it extremely simple to implement.Hierarchical Transformers employ a hybrid approach tobridge this gap. For example, the \u201csliding window\u201d strategy(e.g. attention within local windows) was reintroduced toTransformers, allowing them to behave more similarly toConvNets. Swin Transformer [45] is a milestone work in thisdirection, demonstrating for the \ufb01rst time that Transformerscan be adopted as a generic vision backbone and achievestate-of-the-art performance across a range of computer vi-sion tasks beyond image classi\ufb01cation. Swin Transformer\u2019ssuccess and rapid adoption also revealed one thing: theessence of convolution is not becoming irrelevant; rather, itremains much desired and has never faded.We hope the new observations and discussions can chal-lenge some common beliefs and encourage people to rethinkthe importance of convolutions in computer vision.2.",
+      "token_count": 293
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0007",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 7,
+      "section": "preamble",
+      "text": "Modernizing a ConvNet: a RoadmapIn this section, we provide a trajectory going from aResNet to a ConvNet that bears a resemblance to Transform-ers. We consider two model sizes in terms of FLOPs, one isthe ResNet-50 / Swin-T regime with FLOPs around 4.5\u00d7109Under this perspective, many of the advancements ofTransformers for computer vision have been aimed at bring-ing back convolutions.These attempts, however, comeat a cost: a naive implementation of sliding window self-attention can be expensive [55]; with advanced approachessuch as cyclic shifting [45], the speed can be optimized butthe system becomes more sophisticated in design. On theother hand, it is almost ironic that a ConvNet already satis\ufb01esmany of those desired properties, albeit in a straightforward,no-frills way. The only reason ConvNets appear to be losingsteam is that (hierarchical) Transformers surpass them inmany vision tasks, and the performance difference is usuallyand the other being ResNet-200 / Swin-B regime which hasFLOPs around 15.0 \u00d7 109.",
+      "token_count": 236
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0008",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 8,
+      "section": "preamble",
+      "text": "For simplicity, we will presentthe results with the ResNet-50 / Swin-T complexity models.The conclusions for higher capacity models are consistentand results can be found in Appendix C.At a high level, our explorations are directed to inves-tigate and follow different levels of designs from a SwinTransformer while maintaining the network\u2019s simplicity asa standard ConvNet. The roadmap of our exploration is asGFLOPsonly did vision Transformers bring a new set of modulesand architectural design decisions, but they also introduceddifferent training techniques (e.g. AdamW optimizer) to vi-sion. This pertains mostly to the optimization strategy andassociated hyper-parameter settings. Thus, the \ufb01rst stepof our exploration is to train a baseline model with the vi-sion Transformer training procedure, in this case, ResNet-50/200. Recent studies [7, 81] demonstrate that a set ofmodern training techniques can signi\ufb01cantly enhance theperformance of a simple ResNet-50 model. In our study,we use a training recipe that is close to DeiT\u2019s [73] andSwin Transformer\u2019s [45]. The training is extended to 300epochs from the original 90 epochs for ResNets.",
+      "token_count": 251
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0009",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 9,
+      "section": "preamble",
+      "text": "In our study,we use a training recipe that is close to DeiT\u2019s [73] andSwin Transformer\u2019s [45]. The training is extended to 300epochs from the original 90 epochs for ResNets. We use theAdamW optimizer [46], data augmentation techniques suchas Mixup [90], Cutmix [89], RandAugment [14], RandomErasing [91], and regularization schemes including Stochas-tic Depth [36] and Label Smoothing [69]. The complete setof hyper-parameters we use can be found in Appendix A.1.By itself, this enhanced training recipe increased the perfor-mance of the ResNet-50 model from 76.1% [1] to 78.8%(+2.7%), implying that a signi\ufb01cant portion of the perfor-mance difference between traditional ConvNets and visionTransformers may be due to the training techniques. We willuse this \ufb01xed training recipe with the same hyperparametersthroughout the \u201cmodernization\u201d process.",
+      "token_count": 213
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0010",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 10,
+      "section": "preamble",
+      "text": "We willuse this \ufb01xed training recipe with the same hyperparametersthroughout the \u201cmodernization\u201d process. Each reported ac-curacy on the ResNet-50 regime is an average obtained fromtraining with three different random seeds.ResNet-50/20078.878.94.1stage ratio79.5MacroDesign79.44.5\u201cpatchify\u201d stem79.579.54.478.5ResNeXtdepth conv78.378.92.4width \u219180.580.45.3InvertedBottleneck80.7inverting dims80.64.6move \u2191d. conv79.879.94.180.3kernel sz. \u2192580.44.1LargeKernelkernel sz. \u2192780.680.64.280.6kernel sz. \u2192980.64.2kernel sz. \u21921180.680.580.84.3ReLU\u279dGELU80.64.281.2MicroDesignfewer activations81.381.54.2fewer norms81.44.281.6BN \u279dLN81.581.74.2sep. d.s. convConvNeXt-T/B82.04.581.8Swin-T/B81.381.34.5ImageNet Top1 Acc (%)2.2. Macro DesignWe now analyze Swin Transformers\u2019 macro network de-sign.",
+      "token_count": 284
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0011",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 11,
+      "section": "preamble",
+      "text": "Macro DesignWe now analyze Swin Transformers\u2019 macro network de-sign. Swin Transformers follow ConvNets [28,65] to use amulti-stage design, where each stage has a different featuremap resolution. There are two interesting design considera-tions: the stage compute ratio, and the \u201cstem cell\u201d structure.follows. Our starting point is a ResNet-50 model. We \ufb01rsttrain it with similar training techniques used to train visionTransformers and obtain much improved results compared tothe original ResNet-50. This will be our baseline. We thenstudy a series of design decisions which we summarizedas 1) macro design, 2) ResNeXt, 3) inverted bottleneck, 4)large kernel size, and 5) various layer-wise micro designs. InFigure 2, we show the procedure and the results we are ableto achieve with each step of the \u201cnetwork modernization\u201d.Since network complexity is closely correlated with the \ufb01-nal performance, the FLOPs are roughly controlled over thecourse of the exploration, though at intermediate steps theFLOPs might be higher or lower than the reference models.All models are trained and evaluated on ImageNet-1K.Changing stage compute ratio. The original design of thecomputation distribution across stages in ResNet was largelyempirical.",
+      "token_count": 272
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0012",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 12,
+      "section": "preamble",
+      "text": "The original design of thecomputation distribution across stages in ResNet was largelyempirical. The heavy \u201cres4\u201d stage was meant to be compat-ible with downstream tasks like object detection, where adetector head operates on the 14\u00d714 feature plane. Swin-T,on the other hand, followed the same principle but with aslightly different stage compute ratio of 1:1:3:1. For largerSwin Transformers, the ratio is 1:1:9:1. Following the de-sign, we adjust the number of blocks in each stage from(3, 4, 6, 3) in ResNet-50 to (3, 3, 9, 3), which also alignsthe FLOPs with Swin-T. This improves the model accuracyfrom 78.8% to 79.4%. Notably, researchers have thoroughlyinvestigated the distribution of computation [53,54], and amore optimal design is likely to exist.From now on, we will use this stage compute ratio.2.1. Training TechniquesChanging stem to \u201cPatchify\u201d. Typically, the stem cell de-sign is concerned with how the input images will be pro-cessed at the network\u2019s beginning. Due to the redundancyApart from the design of the network architecture, thetraining procedure also affects the ultimate performance.",
+      "token_count": 275
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0013",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 13,
+      "section": "preamble",
+      "text": "Typically, the stem cell de-sign is concerned with how the input images will be pro-cessed at the network\u2019s beginning. Due to the redundancyApart from the design of the network architecture, thetraining procedure also affects the ultimate performance. Notinherent in natural images, a common stem cell will aggres-sively downsample the input images to an appropriate featuremap size in both standard ConvNets and vision Transformers.The stem cell in standard ResNet contains a 7\u00d77 convolutionlayer with stride 2, followed by a max pool, which resultsin a 4\u00d7 downsampling of the input images. In vision Trans-formers, a more aggressive \u201cpatchify\u201d strategy is used asthe stem cell, which corresponds to a large kernel size (e.g.kernel size = 14 or 16) and non-overlapping convolution.Swin Transformer uses a similar \u201cpatchify\u201d layer, but witha smaller patch size of 4 to accommodate the architecture\u2019smulti-stage design. We replace the ResNet-style stem cellwith a patchify layer implemented using a 4\u00d74, stride 4 con-volutional layer. The accuracy has changed from 79.4% to79.5%.",
+      "token_count": 245
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0014",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 14,
+      "section": "preamble",
+      "text": "We replace the ResNet-style stem cellwith a patchify layer implemented using a 4\u00d74, stride 4 con-volutional layer. The accuracy has changed from 79.4% to79.5%. This suggests that the stem cell in a ResNet may besubstituted with a simpler \u201cpatchify\u201d layer \u00e0 la ViT whichwill result in similar performance.1\u00d71, 384\u279d961\u00d71, 96\u279d384d3\u00d73, 96\u279d96d3\u00d73, 96\u279d96d3\u00d73, 384\u279d3841\u00d71, 96\u279d3841\u00d71, 96\u279d3841\u00d71, 384\u279d961\u00d71, 384\u279d96(a)(b)(c)(see Figure 4). Interestingly, this Transformer design is con-nected to the inverted bottleneck design with an expansionratio of 4 used in ConvNets. The idea was popularized byMobileNetV2 [61], and has subsequently gained traction inseveral advanced ConvNet architectures [70,71].Here we explore the inverted bottleneck design. Figure 3(a) to (b) illustrate the con\ufb01gurations.",
+      "token_count": 253
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0015",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 15,
+      "section": "preamble",
+      "text": "Figure 3(a) to (b) illustrate the con\ufb01gurations. Despite the increasedFLOPs for the depthwise convolution layer, this changereduces the whole network FLOPs to 4.6G, due to the signif-icant FLOPs reduction in the downsampling residual blocks\u2019shortcut 1\u00d71 conv layer. Interestingly, this results in slightlyimproved performance (80.5% to 80.6%). In the ResNet-200/ Swin-B regime, this step brings even more gain (81.9% to82.6%) also with reduced FLOPs.We will now use inverted bottlenecks.We will use the \u201cpatchify stem\u201d (4\u00d74 non-overlappingconvolution) in the network.2.3. ResNeXt-ifyIn this part, we attempt to adopt the idea of ResNeXt [87],which has a better FLOPs/accuracy trade-off than a vanillaResNet. The core component is grouped convolution, wherethe convolutional \ufb01lters are separated into different groups.At a high level, ResNeXt\u2019s guiding principle is to \u201cuse moregroups, expand width\u201d. More precisely, ResNeXt employsgrouped convolution for the 3\u00d73 conv layer in a bottleneckblock.",
+      "token_count": 272
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0016",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 16,
+      "section": "preamble",
+      "text": "More precisely, ResNeXt employsgrouped convolution for the 3\u00d73 conv layer in a bottleneckblock. As this signi\ufb01cantly reduces the FLOPs, the networkwidth is expanded to compensate for the capacity loss.2.5. Large Kernel SizesIn this part of the exploration, we focus on the behav-ior of large convolutional kernels. One of the most distin-guishing aspects of vision Transformers is their non-localself-attention, which enables each layer to have a globalreceptive \ufb01eld. While large kernel sizes have been used inthe past with ConvNets [40,68], the gold standard (popular-ized by VGGNet [65]) is to stack small kernel-sized (3\u00d73)conv layers, which have ef\ufb01cient hardware implementationson modern GPUs [41]. Although Swin Transformers rein-troduced the local window to the self-attention block, thewindow size is at least 7\u00d77, signi\ufb01cantly larger than theResNe(X)t kernel size of 3\u00d73. Here we revisit the use oflarge kernel-sized convolutions for ConvNets.In our case we use depthwise convolution, a special caseof grouped convolution where the number of groups equalsthe number of channels. Depthwise conv has been popular-ized by MobileNet [34] and Xception [11].",
+      "token_count": 285
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0017",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 17,
+      "section": "preamble",
+      "text": "Depthwise conv has been popular-ized by MobileNet [34] and Xception [11]. We note thatdepthwise convolution is similar to the weighted sum op-eration in self-attention, which operates on a per-channelbasis, i.e., only mixing information in the spatial dimension.The combination of depthwise conv and 1 \u00d7 1 convs leadsto a separation of spatial and channel mixing, a propertyshared by vision Transformers, where each operation eithermixes information across spatial or channel dimension, butnot both. The use of depthwise convolution effectively re-duces the network FLOPs and, as expected, the accuracy.Following the strategy proposed in ResNeXt, we increase thenetwork width to the same number of channels as Swin-T\u2019s(from 64 to 96). This brings the network performance to80.5% with increased FLOPs (5.3G).We will now employ the ResNeXt design.Moving up depthwise conv layer. To explore large kernels,one prerequisite is to move up the position of the depthwiseconv layer (Figure 3 (b) to (c)). That is a design decisionalso evident in Transformers: the MSA block is placed priorto the MLP layers.",
+      "token_count": 255
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0018",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 18,
+      "section": "preamble",
+      "text": "That is a design decisionalso evident in Transformers: the MSA block is placed priorto the MLP layers. As we have an inverted bottleneck block,this is a natural design choice \u2014 the complex/inef\ufb01cientmodules (MSA, large-kernel conv) will have fewer channels,while the ef\ufb01cient, dense 1\u00d71 layers will do the heavy lifting.This intermediate step reduces the FLOPs to 4.1G, resultingin a temporary performance degradation to 79.9%.2.4. Inverted BottleneckOne important design in every Transformer block is that itcreates an inverted bottleneck, i.e., the hidden dimension ofthe MLP block is four times wider than the input dimensionIncreasing the kernel size. With all of these preparations,the bene\ufb01t of adopting larger kernel-sized convolutions is sig-ni\ufb01cant. We experimented with several kernel sizes, includ-ing 3, 5, 7, 9, and 11. The network\u2019s performance increasesfrom 79.9% (3\u00d73) to 80.6% (7\u00d77), while the network\u2019sFLOPs stay roughly the same. Additionally, we observe thatthe bene\ufb01t of larger kernel sizes reaches a saturation point at7\u00d77.",
+      "token_count": 263
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0019",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 19,
+      "section": "preamble",
+      "text": "Additionally, we observe thatthe bene\ufb01t of larger kernel sizes reaches a saturation point at7\u00d77. We veri\ufb01ed this behavior in the large capacity modeltoo: a ResNet-200 regime model does not exhibit furthergain when we increase the kernel size beyond 7\u00d77.Swin Transformer Block96-d1\u00d71, 96\u00d73ResNet BlockConvNeXt Block+ rel. pos.win. shiftMSA, w7\u00d77, H=3256-d96-dWe will use 7\u00d77 depthwise conv in each block.At this point, we have concluded our examination ofnetwork architectures on a macro scale. Intriguingly, a sig-ni\ufb01cant portion of the design choices taken in a vision Trans-former may be mapped to ConvNet instantiations.1\u00d71, 64d7\u00d77, 961\u00d71, 96BN, ReLU3\u00d73, 641\u00d71, 38496-dBN, ReLUGELU2.6.",
+      "token_count": 214
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0020",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 20,
+      "section": "preamble",
+      "text": "Micro Design1\u00d71, 3841\u00d71, 2561\u00d71, 96In this section, we investigate several other architecturaldifferences at a micro scale \u2014 most of the explorations hereare done at the layer level, focusing on speci\ufb01c choices ofactivation functions and normalization layers.GELUReLU1\u00d71, 96Replacing ReLU with GELU One discrepancy betweenNLP and vision architectures is the speci\ufb01cs of which ac-tivation functions to use. Numerous activation functionshave been developed over time, but the Recti\ufb01ed Linear Unit(ReLU) [49] is still extensively used in ConvNets due to itssimplicity and ef\ufb01ciency. ReLU is also used as an activationfunction in the original Transformer paper [77]. The Gaus-sian Error Linear Unit, or GELU [32], which can be thoughtof as a smoother variant of ReLU, is utilized in the mostadvanced Transformers, including Google\u2019s BERT [18] andOpenAI\u2019s GPT-2 [52], and, most recently, ViTs.",
+      "token_count": 231
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0021",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 21,
+      "section": "preamble",
+      "text": "We \ufb01ndthat ReLU can be substituted with GELU in our ConvNettoo, although the accuracy stays unchanged (80.6%).that we have even fewer normalization layers per block thanTransformers, as empirically we \ufb01nd that adding one ad-ditional BN layer at the beginning of the block does notimprove the performance.Substituting BN with LN. BatchNorm [38] is an essen-tial component in ConvNets as it improves the convergenceand reduces over\ufb01tting. However, BN also has many in-tricacies that can have a detrimental effect on the model\u2019sperformance [84]. There have been numerous attempts atdeveloping alternative normalization [60,75,83] techniques,but BN has remained the preferred option in most visiontasks. On the other hand, the simpler Layer Normaliza-tion [5] (LN) has been used in Transformers, resulting ingood performance across different application scenarios.Fewer activation functions. One minor distinction be-tween a Transformer and a ResNet block is that Transform-ers have fewer activation functions. Consider a Transformerblock with key/query/value linear embedding layers, the pro-jection layer, and two linear layers in an MLP block. Thereis only one activation function present in the MLP block. Incomparison, it is common practice to append an activationfunction to each convolutional layer, including the 1 \u00d7 1convs.",
+      "token_count": 287
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0022",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 22,
+      "section": "preamble",
+      "text": "Thereis only one activation function present in the MLP block. Incomparison, it is common practice to append an activationfunction to each convolutional layer, including the 1 \u00d7 1convs. Here we examine how performance changes whenwe stick to the same strategy. As depicted in Figure 4, weeliminate all GELU layers from the residual block exceptfor one between two 1 \u00d7 1 layers, replicating the style of aTransformer block. This process improves the result by 0.7%to 81.3%, practically matching the performance of Swin-T.Directly substituting LN for BN in the original ResNetwill result in suboptimal performance [83]. With all the mod-i\ufb01cations in network architecture and training techniques,here we revisit the impact of using LN in place of BN. Weobserve that our ConvNet model does not have any dif\ufb01cul-ties training with LN; in fact, the performance is slightlybetter, obtaining an accuracy of 81.5%.We will now use a single GELU activation in each block.Fewer normalization layers. Transformer blocks usuallyhave fewer normalization layers as well. Here we removetwo BatchNorm (BN) layers, leaving only one BN layerbefore the conv 1 \u00d7 1 layers. This further boosts the perfor-mance to 81.4%, already surpassing Swin-T\u2019s result.",
+      "token_count": 288
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0023",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 23,
+      "section": "preamble",
+      "text": "Here we removetwo BatchNorm (BN) layers, leaving only one BN layerbefore the conv 1 \u00d7 1 layers. This further boosts the perfor-mance to 81.4%, already surpassing Swin-T\u2019s result. NoteFrom now on, we will use one LayerNorm as our choiceof normalization in each residual block.Separate downsampling layers. In ResNet, the spatialdownsampling is achieved by the residual block at the start ofeach stage, using 3\u00d73 conv with stride 2 (and 1\u00d71 conv withstride 2 at the shortcut connection). In Swin Transformers, aseparate downsampling layer is added between stages. Weexplore a similar strategy in which we use 2\u00d72 conv layerswith stride 2 for spatial downsampling. This modi\ufb01cationsurprisingly leads to diverged training. Further investigationshows that, adding normalization layers wherever spatialresolution is changed can help stablize training. These in-clude several LN layers also used in Swin Transformers: onebefore each downsampling layer, one after the stem, and oneafter the \ufb01nal global average pooling.",
+      "token_count": 238
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0024",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 24,
+      "section": "preamble",
+      "text": "These in-clude several LN layers also used in Swin Transformers: onebefore each downsampling layer, one after the stem, and oneafter the \ufb01nal global average pooling. We can improve theaccuracy to 82.0%, signi\ufb01cantly exceeding Swin-T\u2019s 81.3%.\u2022 ConvNeXt-T: C = (96, 192, 384, 768), B = (3, 3, 9, 3)\u2022 ConvNeXt-S: C = (96, 192, 384, 768), B = (3, 3, 27, 3)\u2022 ConvNeXt-B: C = (128, 256, 512, 1024), B = (3, 3, 27, 3)\u2022 ConvNeXt-L: C = (192, 384, 768, 1536), B = (3, 3, 27, 3)\u2022 ConvNeXt-XL: C = (256, 512, 1024, 2048), B = (3, 3, 27, 3)3.1. SettingsThe ImageNet-1K dataset consists of 1000 object classeswith 1.2M training images. We report ImageNet-1K top-1accuracy on the validation set.",
+      "token_count": 288
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0025",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 25,
+      "section": "preamble",
+      "text": "SettingsThe ImageNet-1K dataset consists of 1000 object classeswith 1.2M training images. We report ImageNet-1K top-1accuracy on the validation set. We also conduct pre-trainingon ImageNet-22K, a larger dataset of 21841 classes (a super-set of the 1000 ImageNet-1K classes) with \u223c14M imagesfor pre-training, and then \ufb01ne-tune the pre-trained model onImageNet-1K for evaluation. We summarize our trainingsetups below. More details can be found in Appendix A.We will use separate downsampling layers. This bringsus to our \ufb01nal model, which we have dubbed ConvNeXt.A comparison of ResNet, Swin, and ConvNeXt block struc-tures can be found in Figure 4. A comparison of ResNet-50,Swin-T and ConvNeXt-T\u2019s detailed architecture speci\ufb01ca-tions can be found in Table 9.Training on ImageNet-1K. We train ConvNeXts for 300epochs using AdamW [46] with a learning rate of 4e-3.There is a 20-epoch linear warmup and a cosine decayingschedule afterward. We use a batch size of 4096 and aweight decay of 0.05.",
+      "token_count": 280
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0026",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 26,
+      "section": "preamble",
+      "text": "We use a batch size of 4096 and aweight decay of 0.05. For data augmentations, we adoptcommon schemes including Mixup [90], Cutmix [89], Ran-dAugment [14], and Random Erasing [91]. We regularizethe networks with Stochastic Depth [37] and Label Smooth-ing [69]. Layer Scale [74] of initial value 1e-6 is applied.We use Exponential Moving Average (EMA) [51] as we \ufb01ndit alleviates larger models\u2019 over\ufb01tting.Closing remarks. We have \ufb01nished our \ufb01rst \u201cplaythrough\u201dand discovered ConvNeXt, a pure ConvNet, that can outper-form the Swin Transformer for ImageNet-1K classi\ufb01cationin this compute regime. It is worth noting that all designchoices discussed so far are adapted from vision Transform-ers. In addition, these designs are not novel even in theConvNet literature \u2014 they have all been researched sepa-rately, but not collectively, over the last decade. Our Con-vNeXt model has approximately the same FLOPs, #params.,throughput, and memory use as the Swin Transformer, butdoes not require specialized modules such as shifted windowattention or relative position biases.Pre-training on ImageNet-22K.",
+      "token_count": 277
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0027",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 27,
+      "section": "preamble",
+      "text": "We pre-train ConvNeXtson ImageNet-22K for 90 epochs with a warmup of 5 epochs.We do not use EMA. Other settings follow ImageNet-1K.These \ufb01ndings are encouraging but not yet completelyconvincing \u2014 our exploration thus far has been limited toa small scale, but vision Transformers\u2019 scaling behavior iswhat truly distinguishes them. Additionally, the question ofwhether a ConvNet can compete with Swin Transformerson downstream tasks such as object detection and semanticsegmentation is a central concern for computer vision practi-tioners. In the next section, we will scale up our ConvNeXtmodels both in terms of data and model size, and evaluatethem on a diverse set of visual recognition tasks.Fine-tuning on ImageNet-1K. We \ufb01ne-tune ImageNet-22K pre-trained models on ImageNet-1K for 30 epochs. Weuse AdamW, a learning rate of 5e-5, cosine learning rateschedule, layer-wise learning rate decay [6,12], no warmup,a batch size of 512, and weight decay of 1e-8. The defaultpre-training, \ufb01ne-tuning, and testing resolution is 2242.",
+      "token_count": 263
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0028",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 28,
+      "section": "preamble",
+      "text": "The defaultpre-training, \ufb01ne-tuning, and testing resolution is 2242. Ad-ditionally, we \ufb01ne-tune at a larger resolution of 3842, forboth ImageNet-22K and ImageNet-1K pre-trained models.Compared with ViTs/Swin Transformers, ConvNeXts aresimpler to \ufb01ne-tune at different resolutions, as the networkis fully-convolutional and there is no need to adjust the inputpatch size or interpolate absolute/relative position biases.3. Empirical Evaluations on ImageNet3.2. ResultsWe construct different ConvNeXt variants, ConvNeXt-T/S/B/L, to be of similar complexities to Swin-T/S/B/L [45].ConvNeXt-T/B is the end product of the \u201cmodernizing\u201d pro-cedure on ResNet-50/200 regime, respectively. In addition,we build a larger ConvNeXt-XL to further test the scalabil-ity of ConvNeXt. The variants only differ in the numberof channels C, and the number of blocks B in each stage.Following both ResNets and Swin Transformers, the numberof channels doubles at each new stage. We summarize thecon\ufb01gurations below:ImageNet-1K.",
+      "token_count": 272
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0029",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 29,
+      "section": "preamble",
+      "text": "We summarize thecon\ufb01gurations below:ImageNet-1K. Table 1 (upper) shows the result compari-son with two recent Transformer variants, DeiT [73] andSwin Transformers [45], as well as two ConvNets fromarchitecture search - RegNets [54], Ef\ufb01cientNets [71] andEf\ufb01cientNetsV2 [72]. ConvNeXt competes favorably withtwo strong ConvNet baselines (RegNet [54] and Ef\ufb01cient-Net [71]) in terms of the accuracy-computation trade-off, aswell as the inference throughputs. ConvNeXt also outper-forms Swin Transformer of similar complexities across themodelimagesize #param. FLOPs throughputIN-1Ktop-1 acc.B over Swin-B becomes larger when the resolution increasesfrom 2242 to 3842.",
+      "token_count": 189
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0030",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 30,
+      "section": "preamble",
+      "text": "FLOPs throughputIN-1Ktop-1 acc.B over Swin-B becomes larger when the resolution increasesfrom 2242 to 3842. Additionally, we observe an improvedresult of 85.5% when further scaling to ConvNeXt-L.(image / s)ImageNet-1K trained models\u2022 RegNetY-16G [54] 224284M16.0G334.782.9\u2022 EffNet-B7 [71]600266M37.0G55.184.3\u2022 EffNetV2-L [72]4802120M53.0G83.785.7\u25e6DeiT-S [73]224222M4.6G978.579.8\u25e6DeiT-B [73]224287M17.6G302.181.8\u25e6Swin-T224228M4.5G757.981.3\u2022 ConvNeXt-T224229M4.5G774.782.1\u25e6Swin-S224250M8.7G436.783.0\u2022 ConvNeXt-S224250M8.7G447.183.1\u25e6Swin-B224288M15.4G286.683.5\u2022 ConvNeXt-B224289M15.4G292.183.8\u25e6Swin-B384288M47.1G85.184.5\u2022 ConvNeXt-B384289M45.0G95.785.1\u2022 ConvNeXt-L2242198M34.4G146.884.3\u2022 ConvNeXt-L3842198M 101.0G50.485.5ImageNet-22K.",
+      "token_count": 356
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0031",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 31,
+      "section": "preamble",
+      "text": "We present results with models \ufb01ne-tunedfrom ImageNet-22K pre-training at Table 1 (lower). Theseexperiments are important since a widely held view is thatvision Transformers have fewer inductive biases thus can per-form better than ConvNets when pre-trained on a larger scale.Our results demonstrate that properly designed ConvNetsare not inferior to vision Transformers when pre-trainedwith large dataset \u2014 ConvNeXts still perform on par orbetter than similarly-sized Swin Transformers, with slightlyhigher throughput.",
+      "token_count": 104
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0032",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 32,
+      "section": "preamble",
+      "text": "Additionally, our ConvNeXt-XL modelachieves an accuracy of 87.8% \u2014 a decent improvementover ConvNeXt-L at 3842, demonstrating that ConvNeXtsare scalable architectures.ImageNet-22K pre-trained models\u2022 R-101x3 [39]3842388M 204.6G-84.4\u2022 R-152x4 [39]4802937M 840.5G-85.4\u2022 EffNetV2-L [72]4802120M53.0G83.786.8\u2022 EffNetV2-XL [72] 4802208M94.0G56.587.3\u25e6ViT-B/16 (T) [67] 384287M55.5G93.185.4\u25e6ViT-L/16 (T) [67] 3842305M 191.1G28.586.8\u2022 ConvNeXt-T224229M4.5G774.782.9\u2022 ConvNeXt-T384229M13.1G282.884.1\u2022 ConvNeXt-S224250M8.7G447.184.6\u2022 ConvNeXt-S384250M25.5G163.585.8\u25e6Swin-B224288M15.4G286.685.2\u2022 ConvNeXt-B224289M15.4G292.185.8\u25e6Swin-B384288M47.0G85.186.4\u2022 ConvNeXt-B384289M45.1G95.786.8\u25e6Swin-L2242197M34.5G145.086.3\u2022 ConvNeXt-L2242198M34.4G146.886.6\u25e6Swin-L3842197M 103.9G46.087.3\u2022 ConvNeXt-L3842198M 101.0G50.487.5\u2022 ConvNeXt-XL2242350M60.9G89.387.0\u2022 ConvNeXt-XL3842350M 179.0G30.287.8On ImageNet-1K, Ef\ufb01cientNetV2-L, a searched architec-ture equipped with advanced modules (such as Squeeze-and-Excitation [35]) and progressive training procedure achievestop performance.",
+      "token_count": 503
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0033",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 33,
+      "section": "preamble",
+      "text": "However, with ImageNet-22K pre-training,ConvNeXt is able to outperform Ef\ufb01cientNetV2, furtherdemonstrating the importance of large-scale training.In Appendix B, we discuss robustness and out-of-domaingeneralization results for ConvNeXt.3.3. Isotropic ConvNeXt vs. ViTIn this ablation, we examine if our ConvNeXt block de-sign is generalizable to ViT-style [20] isotropic architec-tures which have no downsampling layers and keep thesame feature resolutions (e.g. 14\u00d714) at all depths. Weconstruct isotropic ConvNeXt-S/B/L using the same featuredimensions as ViT-S/B/L (384/768/1024). Depths are setat 18/18/36 to match the number of parameters and FLOPs.The block structure remains the same (Fig. 4). We use thesupervised training results from DeiT [73] for ViT-S/B andMAE [26] for ViT-L, as they employ improved trainingprocedures over the original ViTs [20]. ConvNeXt modelsare trained with the same settings as before, but with longerwarmup epochs. Results for ImageNet-1K at 2242 resolutionare in Table 2.",
+      "token_count": 279
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0034",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 34,
+      "section": "preamble",
+      "text": "ConvNeXt modelsare trained with the same settings as before, but with longerwarmup epochs. Results for ImageNet-1K at 2242 resolutionare in Table 2. We observe ConvNeXt can perform generallyon par with ViT, showing that our ConvNeXt block designis competitive when used in non-hierarchical models.model#param. FLOPs throughputtrainingmem. (GB)IN-1Kacc.\u25e6ViT-S22M4.6G978.54.979.8\u2022 ConvNeXt-S (iso.)22M4.3G1038.74.279.7\u25e6ViT-B87M17.6G302.19.181.8\u2022 ConvNeXt-B (iso.)87M16.9G320.17.782.0\u25e6ViT-L304M61.6G93.122.582.6\u2022 ConvNeXt-L (iso.)306M59.7G94.420.482.6(image / s)board, sometimes with a substantial margin (e.g. 0.8% forConvNeXt-T).",
+      "token_count": 240
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0035",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 35,
+      "section": "preamble",
+      "text": "Without specialized modules such as shiftedwindows or relative position bias, ConvNeXts also enjoyimproved throughput compared to Swin Transformers.A highlight from the results is ConvNeXt-B at 3842: itoutperforms Swin-B by 0.6% (85.1% vs. 84.5%), but with12.5% higher inference throughput (95.7 vs. 85.1 image/s).We note that the FLOPs/throughput advantage of ConvNeXt-backboneFLOPs FPS APbox APbox75Mask-RCNN 3\u00d7 schedule\u25e6Swin-T267G 23.1 46.068.150.341.665.144.9\u2022 ConvNeXt-T262G 25.6 46.267.950.841.765.044.950 APbox75 APmask APmask50APmaskbackboneinput crop.mIoU#param.FLOPsImageNet-1K pre-trained\u25e6Swin-T512245.860M945G\u2022 ConvNeXt-T512246.760M939G\u25e6Swin-S512249.581M1038G\u2022 ConvNeXt-S512249.682M1027G\u25e6Swin-B512249.7121M1188G\u2022 ConvNeXt-B512249.9122M1170GCascade Mask-RCNN 3\u00d7 schedule\u2022 ResNet-50739G 16.2 46.364.350.540.161.743.4\u2022 X101-32819G 13.8 48.166.552.441.663.945.2\u2022 X101-64972G 12.6 48.366.452.341.764.045.1\u25e6Swin-T745G 12.2 50.469.254.743.766.647.3\u2022 ConvNeXt-T741G 13.5 50.469.154.843.766.547.3\u25e6Swin-S838G 11.4 51.970.756.345.068.248.8\u2022 ConvNeXt-S827G 12.0 51.970.856.545.068.449.1\u25e6Swin-B982G 10.7 51.970.556.445.068.148.9\u2022 ConvNeXt-B964G 11.4 52.771.357.245.668.949.5\u25e6Swin-B\u2021982G 10.7 53.071.857.545.869.449.7\u2022 ConvNeXt-B\u2021964G 11.5 54.073.158.846.970.651.3\u25e6Swin-L\u20211382G 9.253.972.458.846.770.150.8\u2022 ConvNeXt-L\u20211354G 10.0 54.873.859.847.671.351.7\u2022 ConvNeXt-XL\u2021 1898G 8.655.274.259.947.771.652.2ImageNet-22K pre-trained\u25e6Swin-B\u2021640251.7121M1841G\u2022 ConvNeXt-B\u2021640253.1122M1828G\u25e6Swin-L\u2021640253.5234M24",
+      "token_count": 715
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0036",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 36,
+      "section": "preamble",
+      "text": "It is natural to ask whether the design ofConvNeXt will render it practically inef\ufb01cient. As demon-strated throughout the paper, the inference throughputs ofConvNeXts are comparable to or exceed that of Swin Trans-formers. This is true for both classi\ufb01cation and other tasksrequiring higher-resolution inputs (see Table 1,3 for com-parisons of throughput/FPS). Furthermore, we notice thattraining ConvNeXts requires less memory than training SwinTransformers. For example, training Cascade Mask-RCNNusing ConvNeXt-B backbone consumes 17.4GB of peakmemory with a per-GPU batch size of 2, while the referencenumber for Swin-B is 18.5GB. In comparison to vanilla ViT,both ConvNeXt and Swin Transformer exhibit a more favor-able accuracy-FLOPs trade-off due to the local computations.It is worth noting that this improved ef\ufb01ciency is a result ofthe ConvNet inductive bias, and is not directly related to theself-attention mechanism in vision Transformers.4. Empirical Evaluation on Downstream TasksObject detection and segmentation on COCO. We \ufb01ne-tune Mask R-CNN [27] and Cascade Mask R-CNN [9] onthe COCO dataset with ConvNeXt backbones.",
+      "token_count": 283
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0037",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 37,
+      "section": "preamble",
+      "text": "Empirical Evaluation on Downstream TasksObject detection and segmentation on COCO. We \ufb01ne-tune Mask R-CNN [27] and Cascade Mask R-CNN [9] onthe COCO dataset with ConvNeXt backbones. FollowingSwin Transformer [45], we use multi-scale training, AdamWoptimizer, and a 3\u00d7 schedule. Further details and hyper-parameter settings can be found in Appendix A.3.5. Related WorkSemantic segmentation on ADE20K. We also evaluateConvNeXt backbones on the ADE20K semantic segmen-tation task with UperNet [85]. All model variants are trainedfor 160K iterations with a batch size of 16. Other experimen-tal settings follow [6] (see Appendix A.3 for more details).In Table 4, we report validation mIoU with multi-scale test-ing. ConvNeXt models can achieve competitive performanceacross different model capacities, further validating the ef-fectiveness of our architecture design.Hybrid models. In both the pre- and post-ViT eras, thehybrid model combining convolutions and self-attentionshas been actively studied.Prior to ViT, the focus wason augmenting a ConvNet with self-attention/non-localmodules [8, 55, 66, 79] to capture long-range dependen-cies.",
+      "token_count": 285
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0038",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 38,
+      "section": "preamble",
+      "text": "The original ViT [20] \ufb01rst studied a hybrid con\ufb01g-uration, and a large body of follow-up works focused onreintroducing convolutional priors to ViT, either in an ex-plicit [15,16,21,82,86,88] or implicit [45] fashion.Remarks on model ef\ufb01ciency. Under similar FLOPs, mod-els with depthwise convolutions are known to be slowerand consume more memory than ConvNets with only denseRecent convolution-based approaches. Han et al. [25]show that local Transformer attention is equivalent to in-homogeneous dynamic depthwise conv. The MSA block inSwin is then replaced with a dynamic or regular depthwiseconvolution, achieving comparable performance to Swin.A concurrent work ConvMixer [4] demonstrates that, insmall-scale settings, depthwise convolution can be used as apromising mixing strategy. ConvMixer uses a smaller patchsize to achieve the best results, making the throughput muchlower than other baselines. GFNet [56] adopts Fast FourierTransform (FFT) for token mixing.",
+      "token_count": 231
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0039",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 39,
+      "section": "preamble",
+      "text": "ConvMixer uses a smaller patchsize to achieve the best results, making the throughput muchlower than other baselines. GFNet [56] adopts Fast FourierTransform (FFT) for token mixing. FFT is also a form of con-volution, but with a global kernel size and circular padding.Unlike many recent Transformer or ConvNet designs, oneprimary goal of our study is to provide an in-depth look atthe process of modernizing a standard ResNet and achievingstate-of-the-art performance.For experiments in \u201cmodernizing a ConvNet\u201d (Section 2),we also use Table 5\u2019s setting for ImageNet-1K, except EMAis disabled, as we \ufb01nd using EMA severely hurts modelswith BatchNorm layers.For isotropic ConvNeXts (Section 3.3), the setting forImageNet-1K in Table A is also adopted, but warmup is ex-tended to 50 epochs, and layer scale is disabled for isotropicConvNeXt-S/B.",
+      "token_count": 206
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0040",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 40,
+      "section": "preamble",
+      "text": "The stochastic depth rates are 0.1/0.2/0.5for isotropic ConvNeXt-S/B/L.ConvNeXt-T/S/B/L ConvNeXt-T/S/B/L/XL(pre-)training con\ufb01gImageNet-1KImageNet-22K22422242weight inittrunc. normal (0.2)trunc. normal (0.2)optimizerAdamWAdamWbase learning rate4e-34e-3weight decay0.050.05optimizer momentum\u03b21, \u03b22=0.9, 0.999\u03b21, \u03b22=0.9, 0.999batch size40964096training epochs30090learning rate schedulecosine decaycosine decaywarmup epochs205warmup schedulelinearlinearlayer-wise lr decay [6,12]NoneNonerandaugment [14](9, 0.5)(9, 0.5)mixup [90]0.80.8cutmix [89]1.01.0random erasing [91]0.250.25label smoothing [69]0.10.1stochastic depth [37]0.1/0.4/0.5/0.50.0/0.0/0.1/0.1/0.2layer scale [74]1e-61e-6head init scale [74]NoneNonegradient clipNoneNoneexp. mov. avg. (EMA) [51]0.9999None6.",
+      "token_count": 319
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0041",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 41,
+      "section": "preamble",
+      "text": "ConclusionsIn the 2020s, vision Transformers, particularly hierar-chical ones such as Swin Transformers, began to overtakeConvNets as the favored choice for generic vision backbones.The widely held belief is that vision Transformers are moreaccurate, ef\ufb01cient, and scalable than ConvNets. We proposeConvNeXts, a pure ConvNet model that can compete favor-ably with state-of-the-art hierarchical vision Transformersacross multiple computer vision benchmarks, while retainingthe simplicity and ef\ufb01ciency of standard ConvNets. In someways, our observations are surprising while our ConvNeXtmodel itself is not completely new \u2014 many design choiceshave all been examined separately over the last decade, butnot collectively. We hope that the new results reported in thisstudy will challenge several widely held views and promptpeople to rethink the importance of convolution in computervision.Acknowledgments. We thank Kaiming He, Eric Mintun,Xingyi Zhou, Ross Girshick, and Yann LeCun for valuablediscussions and feedback.A.2. ImageNet Fine-tuningAppendixWe list the settings for \ufb01ne-tuning on ImageNet-1K inTable 6. The \ufb01ne-tuning starts from the \ufb01nal model weightsobtained in pre-training, without using the EMA weights,even if in pre-training EMA is used and EMA accuracy isreported.",
+      "token_count": 295
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0042",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 42,
+      "section": "preamble",
+      "text": "The \ufb01ne-tuning starts from the \ufb01nal model weightsobtained in pre-training, without using the EMA weights,even if in pre-training EMA is used and EMA accuracy isreported. This is because we do not observe improvement ifwe \ufb01ne-tune with the EMA weights (consistent with observa-tions in [73]). The only exception is ConvNeXt-L pre-trainedon ImageNet-1K, where the model accuracy is signi\ufb01cantlylower than the EMA accuracy due to over\ufb01tting, and weselect its best EMA model during pre-training as the startingpoint for \ufb01ne-tuning.In this Appendix, we provide further experimental details(\u00a7A), robustness evaluation results (\u00a7B), more modernizationexperiment results (\u00a7C), and a detailed network speci\ufb01cation(\u00a7D). We further benchmark model throughput on A100GPUs (\u00a7E). Finally, we discuss the limitations (\u00a7F) andsocietal impact (\u00a7G) of our work.A. Experimental SettingsA.1. ImageNet (Pre-)trainingWe provide ConvNeXts\u2019 ImageNet-1K training andImageNet-22K pre-training settings in Table 5. The settingsare used for our main results in Table 1 (Section 3.2).",
+      "token_count": 278
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0043",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 43,
+      "section": "preamble",
+      "text": "The settingsare used for our main results in Table 1 (Section 3.2). AllConvNeXt variants use the same setting, except the stochas-tic depth rate is customized for model variants.In \ufb01ne-tuning, we use layer-wise learning rate decay [6,12] with every 3 consecutive blocks forming a group. Whenthe model is \ufb01ne-tuned at 3842 resolution, we use a crop ratioof 1.0 (i.e., no cropping) during testing following [2,74,80],instead of 0.875 at 2242.ConvNeXt-B/LConvNeXt-T/S/B/L/XLB. Robustness Evaluationpre-training con\ufb01gImageNet-1KImageNet-22K22422242Additional robustness evaluation results for ConvNeXtmodels are presented in Table 8.We directly test ourImageNet-1K trained/\ufb01ne-tuned classi\ufb01cation models on sev-eral robustness benchmark datasets such as ImageNet-A [33],ImageNet-R [30], ImageNet-Sketch [78] and ImageNet-C/\u00afC [31, 48] datasets.",
+      "token_count": 251
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0044",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 44,
+      "section": "preamble",
+      "text": "We report mean corruption error(mCE) for ImageNet-C, corruption error for ImageNet-\u00afC,and top-1 Accuracy for all other datasets.\ufb01ne-tuning con\ufb01gImageNet-1KImageNet-1K38422242 and 3842optimizerAdamWAdamWbase learning rate5e-55e-5weight decay1e-81e-8optimizer momentum\u03b21, \u03b22=0.9, 0.999\u03b21, \u03b22=0.9, 0.999batch size512512training epochs3030learning rate schedulecosine decaycosine decaylayer-wise lr decay0.70.8warmup epochsNoneNonewarmup scheduleN/AN/Arandaugment(9, 0.5)(9, 0.5)mixupNoneNonecutmixNoneNonerandom erasing0.250.25label smoothing0.10.1stochastic depth0.8/0.950.0/0.1/0.2/0.3/0.4layer scalepre-trainedpre-trainedhead init scale0.0010.001gradient clipNoneNoneexp. mov. avg. (EMA)NoneNone(T-L)/0.9999(XL)ConvNeXt (in particular the large-scale model variants)exhibits promising robustness behaviors, outperformingstate-of-the-art robust transformer models [47] on severalbenchmarks.",
+      "token_count": 300
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0045",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 45,
+      "section": "preamble",
+      "text": "With extra ImageNet-22K data, ConvNeXt-XL demonstrates strong domain generalization capabilities(e.g. achieving 69.3%/68.2%/55.0% accuracy on ImageNet-A/R/Sketch benchmarks, respectively).",
+      "token_count": 51
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0046",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 46,
+      "section": "preamble",
+      "text": "We note that these ro-bustness evaluation results were acquired without using anyspecialized modules or additional \ufb01ne-tuning procedures.ModelData/SizeFLOPs / Params Clean C (\u2193) \u00afC (\u2193)ARSKResNet-501K/22424.1 / 25.676.176.757.70.036.1 24.1Swin-T [45]1K/22424.5 / 28.381.262.0-21.6 41.3 29.1RVT-S* [47]1K/22424.7 / 23.381.949.437.525.7 47.7 34.7ConvNeXt-T1K/22424.5 / 28.682.153.240.024.2 47.2 33.8Swin-B [45]1K/224215.4 / 87.883.454.4-35.8 46.6 32.4RVT-B* [47]1K/224217.7 / 91.882.646.830.828.5 48.7 36.0ConvNeXt-B1K/224215.4 / 88.683.846.834.436.7 51.3 38.2A.3.",
+      "token_count": 285
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0047",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 47,
+      "section": "preamble",
+      "text": "Downstream TasksFor ADE20K and COCO experiments, we follow thetraining settings used in BEiT [6] and Swin [45]. We alsouse MMDetection [10] and MMSegmentation [13] toolboxes.We use the \ufb01nal model weights (instead of EMA weights)from ImageNet pre-training as network initializations.ConvNeXt-B22K/384245.1 / 88.686.843.130.762.3 64.9 51.6ConvNeXt-L22K/3842101.0 / 197.887.540.229.965.5 66.7 52.8ConvNeXt-XL 22K/3842179.0 / 350.287.838.827.169.3 68.2 55.0We conduct a lightweight sweep for COCO experimentsincluding learning rate {1e-4, 2e-4}, layer-wise learning ratedecay [6] {0.7, 0.8, 0.9, 0.95}, and stochastic depth rate{0.3, 0.4, 0.5, 0.6, 0.7, 0.8}. We \ufb01ne-tune the ImageNet-22KC. Modernizing ResNets: detailed resultspre-trained Swin-B/L on COCO using the same sweep.",
+      "token_count": 299
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0048",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 48,
+      "section": "preamble",
+      "text": "We \ufb01ne-tune the ImageNet-22KC. Modernizing ResNets: detailed resultspre-trained Swin-B/L on COCO using the same sweep. Weuse the of\ufb01cial code and pre-trained model weights [3].Here we provide detailed tabulated results for the mod-ernization experiments, at both ResNet-50 / Swin-T andResNet-200 / Swin-B regimes. The ImageNet-1K top-1 ac-curacies and FLOPs for each step are shown in Table 10and 11. ResNet-50 regime experiments are run with 3 ran-dom seeds.The hyperparameters we sweep for ADE20K experimentsinclude learning rate {8e-5, 1e-4}, layer-wise learning ratedecay {0.8, 0.9}, and stochastic depth rate {0.3, 0.4, 0.5}.We report validation mIoU results using multi-scale testing.Additional single-scale testing results are in Table 7.For ResNet-200, the initial number of blocks at each stageis (3, 24, 36, 3). We change it to Swin-B\u2019s (3, 3, 27, 3) atthe step of changing stage ratio.",
+      "token_count": 268
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0049",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 49,
+      "section": "preamble",
+      "text": "We change it to Swin-B\u2019s (3, 3, 27, 3) atthe step of changing stage ratio. This drastically reduces theFLOPs, so at the same time, we also increase the width from64 to 84 to keep the FLOPs at a similar level. After the stepof adopting depthwise convolutions, we further increase thewidth to 128 (same as Swin-B\u2019s) as a separate step.backboneinput crop.mIoUImageNet-1K pre-trained\u2022 ConvNeXt-T512246.0\u2022 ConvNeXt-S512248.7\u2022 ConvNeXt-B512249.1ImageNet-22K pre-trained\u2022 ConvNeXt-B\u2021640252.6\u2022 ConvNeXt-L\u2021640253.2\u2022 ConvNeXt-XL\u2021640253.6The observations on the ResNet-200 regime are mostlyconsistent with those on ResNet-50 as described in the mainpaper. One interesting difference is that inverting dimensionsbrings a larger improvement at ResNet-200 regime than atResNet-50 regime (+0.79% vs. +0.14%).",
+      "token_count": 245
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0050",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 50,
+      "section": "preamble",
+      "text": "One interesting difference is that inverting dimensionsbrings a larger improvement at ResNet-200 regime than atResNet-50 regime (+0.79% vs. +0.14%). The performanceoutput size\u2022 ResNet-50\u2022 ConvNeXt-T\u25e6Swin-Tstem56\u00d7567\u00d77, 64, stride 24\u00d74, 96, stride 44\u00d74, 96, stride 43\u00d73 max pool, stride 21\u00d71, 96\u00d73MSA, w7\u00d77, H=3, rel. pos.1\u00d71, 643\u00d73, 641\u00d71, 256d7\u00d77, 961\u00d71, 3841\u00d71, 96res256\u00d756\uf8fb\u00d7 3\uf8fb\u00d7 31\u00d71, 96\u00d7 21\u00d71, 3841\u00d71, 961\u00d71, 192\u00d73MSA, w7\u00d77, H=6, rel. pos.1\u00d71, 1283\u00d73, 1281\u00d71, 512d7\u00d77, 192res328\u00d728\uf8fb\u00d7 41\u00d71, 7681\u00d71, 192\uf8fb\u00d7 31\u00d71, 192\u00d7 21\u00d71, 7681\u00d71, 1921\u00d71, 384\u00d73MSA, w7\u00d77, H=12, rel. pos.1\u00d71, 2563\u00d73, 2561\u00d71, 1024d7\u00d77, 3841\u00d71, 15361\u00d71, 384res414\u00d714\uf8fb\u00d7 6\uf8fb\u00d7 91\u00d71, 384\u00d7 61\u00d71, 15361\u00d71, 3841\u00d71, 768\u00d73MSA, w7\u00d77, H=24, rel. pos.1\u00d71, 5123\u00d73, 5121\u00d71, 2048d7\u00d77, 7681\u00d71, 30721\u00d71, 768res57\u00d77\uf8fb\u00d7 3\uf8fb\u00d7 31\u00d71, 30721\u00d71, 7681\u00d71, 768\u00d7 2FLOPs4.1 \u00d7 1094.5 \u00d7 1094.5 \u00d7 109# params.25.6 \u00d7 10628.6 \u00d7 10628.3 \u00d7 106modelIN-1K acc.GFLOPsResNet-50 (PyTorch [1])76.134.09ResNet-50 (enhanced recipe)78.82 \u00b1 0.074.09stage ratio79.36 \u00b1 0.074.53\u201cpatchify\u201d stem79.51 \u00b1 0.184.42depthwise conv78.28 \u00b1 0.082.35increase width80.50 \u00b1 0.025.27inverting dimensions80.64 \u00b1 0.034.64move up depthwise conv79.92 \u00b1 0.084.07kernel size \u2192580.35 \u00b1 0.084.10kernel size \u2192780.57 \u00b1 0.144.15kernel size \u2192980.57 \u00b1 0.064.21kernel size \u21921180.47 \u00b1 0.114.29ReLU \u2192GELU80.62 \u00b1 0.144.15fewer activations81.27 \u00b1 0.064.15fewer norms81.41 \u00b1 0.094.15BN \u2192LN81.47 \u00b1 0.094.46separate d.s. conv (ConvNeXt-T)81.97 \u00b1 0.064.49Swin-T [45]81.304.50modelIN-1K acc.GFLOPsResNet-200 [29]78.2015.01ResNet-200 (enhanced recipe)81.1415.01stage ratio and increase width81.3314.52\u201cpatchify\u201d stem81.5914.38depthwise conv80.547.23increase width81.8516.76",
+      "token_count": 862
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0051",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 51,
+      "section": "preamble",
+      "text": "Detailed Architecturesgained by increasing kernel size also seems to saturate atkernel size 5 instead of 7. Using fewer normalization layersalso has a bigger gain compared with the ResNet-50 regime(+0.46% vs. +0.14%).We present a detailed architecture comparison betweenResNet-50, ConvNeXt-T and Swin-T in Table 9. For differ-ently sized ConvNeXts, only the number of blocks and thenumber of channels at each stage differ from ConvNeXt-T(see Section 3 for details). ConvNeXts enjoy the simplic-ity of standard ConvNets, but compete favorably with SwinTransformers in visual recognition.feature interactions across many modalities. Additionally,Transformers may be more \ufb02exible when used for tasks re-quiring discretized, sparse, or structured outputs. We believethe architecture choice should meet the needs of the task athand while striving for simplicity.E. Benchmarking on A100 GPUsFollowing Swin Transformer [45], the ImageNet models\u2019inference throughputs in Table 1 are benchmarked using aV100 GPU, where ConvNeXt is slightly faster in inferencethan Swin Transformer with a similar number of parameters.We now benchmark them on the more advanced A100 GPUs,which support the TensorFloat32 (TF32) tensor cores.",
+      "token_count": 282
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0052",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 52,
+      "section": "preamble",
+      "text": "Weemploy PyTorch [50] version 1.10 to use the latest \u201cChannelLast\u201d memory layout [22] for further speedup.G. Societal ImpactIn the 2020s, research on visual representation learn-ing began to place enormous demands on computing re-sources. While larger models and datasets improve per-formance across the board, they also introduce a slew ofchallenges. ViT, Swin, and ConvNeXt all perform best withtheir huge model variants. Investigating those model designsinevitably results in an increase in carbon emissions. Oneimportant direction, and a motivation for our paper, is tostrive for simplicity \u2014 with more sophisticated modules,the network\u2019s design space expands enormously, obscuringcritical components that contribute to the performance dif-ference. Additionally, large models and datasets presentissues in terms of model robustness and fairness. Furtherinvestigation on the robustness behavior of ConvNeXt vs.Transformer will be an interesting research direction. Interms of data, our \ufb01ndings indicate that ConvNeXt modelsbene\ufb01t from pre-training on large-scale datasets. While ourmethod makes use of the publicly available ImageNet-22Kdataset, individuals may wish to acquire their own data forpre-training. A more circumspect and responsible approachto data selection is required to avoid potential concerns withdata biases.We present the results in Table 12.",
+      "token_count": 287
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0053",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 53,
+      "section": "preamble",
+      "text": "A more circumspect and responsible approachto data selection is required to avoid potential concerns withdata biases.We present the results in Table 12. Swin Transformers andConvNeXts both achieve faster inference throughput thanV100 GPUs, but ConvNeXts\u2019 advantage is now signi\ufb01cantlygreater, sometimes up to 49% faster.",
+      "token_count": 72
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0054",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 54,
+      "section": "preamble",
+      "text": "Swin Transformers andConvNeXts both achieve faster inference throughput thanV100 GPUs, but ConvNeXts\u2019 advantage is now signi\ufb01cantlygreater, sometimes up to 49% faster. This preliminary studyshows promising signals that ConvNeXt, employed withstandard ConvNet modules and simple in design, could bepractically more ef\ufb01cient models on modern hardwares.modelimageIN-1K / 22Ktrained, 1K acc.\u25e6Swin-T22424.5G1325.681.3 / \u2013\u2022 ConvNeXt-T22424.5G1943.5 (+47%)82.1 / \u2013\u25e6Swin-S22428.7G857.383.0 / \u2013\u2022 ConvNeXt-S22428.7G1275.3 (+49%)83.1 / \u2013\u25e6Swin-B224215.4G662.883.5 / 85.2\u2022 ConvNeXt-B224215.4G969.0 (+46%)83.8 / 85.8\u25e6Swin-B384247.1G242.584.5 / 86.4\u2022 ConvNeXt-B384245.0G336.6 (+39%)85.1 / 86.8\u25e6Swin-L224234.5G435.9\u2013 / 86.3\u2022 ConvNeXt-L224234.4G611.5 (+40%)84.3 / 86.6\u25e6Swin-L3842103.9G157.9\u2013 / 87.3\u2022 ConvNeXt-L3842101.0G211.4 (+34%)85.5 / 87.5\u2022 ConvNeXt-XL224260.9G424.4\u2013 / 87.0\u2022 ConvNeXt-XL3842179.0G147.4\u2013 / 87.8sizeFLOPsthroughput(image / s)References[1] PyTorch Vision Models.https://pytorch.org/vision/stable/models.html.",
+      "token_count": 434
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0055",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 55,
+      "section": "preamble",
+      "text": "Accessed: 2021-10-01.[2] GitHub repository: Swin transformer. https://github.com/microsoft/Swin-Transformer, 2021.[3] GitHub repository: Swin transformer for object detection.https://github.com/SwinTransformer/Swin-Transformer-Object-Detection, 2021.[4] Anonymous. Patches are all you need? Openreview, 2021.[5] Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton.Layer normalization. arXiv:1607.06450, 2016.[6] Hangbo Bao, Li Dong, and Furu Wei. BEiT: BERT pre-F. Limitationstraining of image transformers. arXiv:2106.08254, 2021.[7] Irwan Bello, William Fedus, Xianzhi Du, Ekin Dogus Cubuk,We demonstrate ConvNeXt, a pure ConvNet model, canperform as good as a hierarchical vision Transformer onimage classi\ufb01cation, object detection, instance and semanticsegmentation tasks. While our goal is to offer a broad rangeof evaluation tasks, we recognize computer vision applica-tions are even more diverse. ConvNeXt may be more suitedfor certain tasks, while Transformers may be more \ufb02exiblefor others.",
+      "token_count": 278
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0056",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 56,
+      "section": "preamble",
+      "text": "ConvNeXt may be more suitedfor certain tasks, while Transformers may be more \ufb02exiblefor others. A case in point is multi-modal learning, in whicha cross-attention module may be preferable for modelingAravind Srinivas, Tsung-Yi Lin, Jonathon Shlens, and BarretZoph.Revisiting resnets: Improved training and scalingstrategies. NeurIPS, 2021.[8] Irwan Bello, Barret Zoph, Ashish Vaswani, Jonathon Shlens,and Quoc V Le. Attention augmented convolutional networks.In ICCV, 2019.[9] Zhaowei Cai and Nuno Vasconcelos. Cascade R-CNN: Delv-ing into high quality object detection.",
+      "token_count": 163
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0057",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 57,
+      "section": "preamble",
+      "text": "Attention augmented convolutional networks.In ICCV, 2019.[9] Zhaowei Cai and Nuno Vasconcelos. Cascade R-CNN: Delv-ing into high quality object detection. In CVPR, 2018.[10] Kai Chen, Jiaqi Wang, Jiangmiao Pang, Yuhang Cao, Yu[26] Kaiming He, Xinlei Chen, Saining Xie, Yanghao Li, PiotrXiong, Xiaoxiao Li, Shuyang Sun, Wansen Feng, Ziwei Liu,Jiarui Xu, Zheng Zhang, Dazhi Cheng, Chenchen Zhu, Tian-heng Cheng, Qijie Zhao, Buyu Li, Xin Lu, Rui Zhu, YueWu, Jifeng Dai, Jingdong Wang, Jianping Shi, Wanli Ouyang,Chen Change Loy, and Dahua Lin. MMDetection: Openmmlab detection toolbox and benchmark. arXiv:1906.07155,2019.[11] Fran\u00e7ois Chollet. Xception: Deep learning with depthwiseDoll\u00e1r, and Ross Girshick. Masked autoencoders are scalablevision learners. arXiv:2111.06377, 2021.[27] Kaiming He, Georgia Gkioxari, Piotr Doll\u00e1r, and Ross Gir-shick. Mask R-CNN.",
+      "token_count": 295
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0058",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 58,
+      "section": "preamble",
+      "text": "Mask R-CNN. In ICCV, 2017.[28] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.Deep residual learning for image recognition. In CVPR, 2016.[29] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.Identity mappings in deep residual networks. In ECCV, 2016.[30] Dan Hendrycks, Steven Basart, Norman Mu, Saurav Kada-separable convolutions. In CVPR, 2017.[12] Kevin Clark, Minh-Thang Luong, Quoc V Le, and Christo-vath, Frank Wang, Evan Dorundo, Rahul Desai, Tyler Zhu,Samyak Parajuli, Mike Guo, et al. The many faces of robust-ness: A critical analysis of out-of-distribution generalization.In ICCV, 2021.[31] Dan Hendrycks and Thomas Dietterich. Benchmarking neuralpher D Manning. ELECTRA: Pre-training text encoders asdiscriminators rather than generators. In ICLR, 2020.[13] MMSegmentation contributors.",
+      "token_count": 242
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0059",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 59,
+      "section": "preamble",
+      "text": "Benchmarking neuralpher D Manning. ELECTRA: Pre-training text encoders asdiscriminators rather than generators. In ICLR, 2020.[13] MMSegmentation contributors. MMSegmentation: Openmm-lab semantic segmentation toolbox and benchmark. https://github.com/open- mmlab/mmsegmentation,network robustness to common corruptions and perturbations.In ICLR, 2018.[32] Dan Hendrycks and Kevin Gimpel. Gaussian error linear2020.[14] Ekin D Cubuk, Barret Zoph, Jonathon Shlens, and Quoc Vunits (gelus). arXiv:1606.08415, 2016.[33] Dan Hendrycks, Kevin Zhao, Steven Basart, Jacob Steinhardt,Le. Randaugment: Practical automated data augmentationwith a reduced search space. In CVPR Workshops, 2020.[15] Zihang Dai, Hanxiao Liu, Quoc V Le, and Mingxing Tan.and Dawn Song. Natural adversarial examples.",
+      "token_count": 222
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0060",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 60,
+      "section": "preamble",
+      "text": "In CVPR Workshops, 2020.[15] Zihang Dai, Hanxiao Liu, Quoc V Le, and Mingxing Tan.and Dawn Song. Natural adversarial examples. In CVPR,2021.[34] Andrew G Howard, Menglong Zhu, Bo Chen, DmitryCoatnet: Marrying convolution and attention for all data sizes.NeurIPS, 2021.[16] St\u00e9phane d\u2019Ascoli, Hugo Touvron, Matthew Leavitt, Ari Mor-Kalenichenko, Weijun Wang, Tobias Weyand, Marco An-dreetto, and Hartwig Adam.MobileNets: Ef\ufb01cient con-volutional neural networks for mobile vision applications.arXiv:1704.04861, 2017.[35] Jie Hu, Li Shen, and Gang Sun. Squeeze-and-excitationcos, Giulio Biroli, and Levent Sagun. ConViT: Improvingvision transformers with soft convolutional inductive biases.ICML, 2021.[17] Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Linetworks. In CVPR, 2018.[36] Gao Huang, Zhuang Liu, Laurens van der Maaten, and Kil-Fei-Fei.",
+      "token_count": 275
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0061",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 61,
+      "section": "preamble",
+      "text": "In CVPR, 2018.[36] Gao Huang, Zhuang Liu, Laurens van der Maaten, and Kil-Fei-Fei. ImageNet: A large-scale hierarchical image database.In CVPR, 2009.[18] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristinaian Q Weinberger. Densely connected convolutional networks.In CVPR, 2017.[37] Gao Huang, Yu Sun, Zhuang Liu, Daniel Sedra, and Kilian QToutanova. BERT: Pre-training of deep bidirectional trans-formers for language understanding. In NAACL, 2019.[19] Piotr Doll\u00e1r, Serge Belongie, and Pietro Perona. The fastestWeinberger. Deep networks with stochastic depth. In ECCV,2016.[38] Sergey Ioffe. Batch renormalization: Towards reducing mini-pedestrian detector in the west. In BMVC, 2010.[20] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov,batch dependence in batch-normalized models.",
+      "token_count": 234
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0062",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 62,
+      "section": "preamble",
+      "text": "In BMVC, 2010.[20] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov,batch dependence in batch-normalized models. In NeurIPS,2017.[39] Alexander Kolesnikov, Lucas Beyer, Xiaohua Zhai, JoanDirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner,Mostafa Dehghani, Matthias Minderer, Georg Heigold, Syl-vain Gelly, Jakob Uszkoreit, and Neil Houlsby. An image isworth 16x16 words: Transformers for image recognition atscale. In ICLR, 2021.[21] Haoqi Fan, Bo Xiong, Karttikeya Mangalam, Yanghao Li,Puigcerver, Jessica Yung, Sylvain Gelly, and Neil Houlsby.Big Transfer (BiT): General visual representation learning. InECCV, 2020.[40] Alex Krizhevsky, Ilya Sutskever, and Geoff Hinton. ImagenetZhicheng Yan, Jitendra Malik, and Christoph Feichtenhofer.Multiscale vision transformers. ICCV, 2021.[22] Vitaly Fedyunin.Tutorial: Channel last memory formatin PyTorch.https://pytorch.org/tutorials/intermediate/memory_format_tutorial.html,2021.",
+      "token_count": 295
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0063",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 63,
+      "section": "preamble",
+      "text": "ICCV, 2021.[22] Vitaly Fedyunin.Tutorial: Channel last memory formatin PyTorch.https://pytorch.org/tutorials/intermediate/memory_format_tutorial.html,2021. Accessed: 2021-10-01.[23] Ross Girshick. Fast R-CNN. In ICCV, 2015.[24] Ross Girshick, Jeff Donahue, Trevor Darrell, and Jitendraclassi\ufb01cation with deep convolutional neural networks. InNeurIPS, 2012.[41] Andrew Lavin and Scott Gray. Fast algorithms for convolu-tional neural networks. In CVPR, 2016.[42] Yann LeCun, Bernhard Boser, John S Denker, Donnie Hen-derson, Richard E Howard, Wayne Hubbard, and Lawrence DJackel. Backpropagation applied to handwritten zip coderecognition. Neural computation, 1989.[43] Yann LeCun, L\u00e9on Bottou, Yoshua Bengio, Patrick Haffner,Malik. Rich feature hierarchies for accurate object detectionand semantic segmentation. In CVPR, 2014.[25] Qi Han, Zejia Fan, Qi Dai, Lei Sun, Ming-Ming Cheng, Ji-et al. Gradient-based learning applied to document recogni-tion.",
+      "token_count": 285
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0064",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 64,
+      "section": "preamble",
+      "text": "In CVPR, 2014.[25] Qi Han, Zejia Fan, Qi Dai, Lei Sun, Ming-Ming Cheng, Ji-et al. Gradient-based learning applied to document recogni-tion. Proceedings of the IEEE, 1998.[44] Tsung-Yi Lin, Michael Maire, Serge Belongie, James Hays,aying Liu, and Jingdong Wang. Demystifying local visiontransformer: Sparse connectivity, weight sharing, and dy-namic weight. arXiv:2106.04263, 2021.Pietro Perona, Deva Ramanan, Piotr Doll\u00e1r, and C LawrenceZitnick. Microsoft COCO: Common objects in context. InECCV. 2014.[45] Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei, Zheng[63] Pierre Sermanet, Koray Kavukcuoglu, Soumith Chintala, andZhang, Stephen Lin, and Baining Guo. Swin transformer:Hierarchical vision transformer using shifted windows. 2021.[46] Ilya Loshchilov and Frank Hutter. Decoupled weight decayYann LeCun. Pedestrian detection with unsupervised multi-stage feature learning. In CVPR, 2013.[64] Karen Simonyan and Andrew Zisserman. Two-stream convo-regularization.",
+      "token_count": 298
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0065",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 65,
+      "section": "preamble",
+      "text": "Pedestrian detection with unsupervised multi-stage feature learning. In CVPR, 2013.[64] Karen Simonyan and Andrew Zisserman. Two-stream convo-regularization. In ICLR, 2019.[47] Xiaofeng Mao, Gege Qi, Yuefeng Chen, Xiaodan Li, Ranjielutional networks for action recognition in videos. In NeurIPS,2014.[65] Karen Simonyan and Andrew Zisserman. Very deep convolu-Duan, Shaokai Ye, Yuan He, and Hui Xue. Towards robustvision transformer. arXiv preprint arXiv:2105.07926, 2021.[48] Eric Mintun, Alexander Kirillov, and Saining Xie. On in-tional networks for large-scale image recognition. In ICLR,2015.[66] Aravind Srinivas, Tsung-Yi Lin, Niki Parmar, Jonathonteraction between augmentations and corruptions in naturalcorruption robustness. NeurIPS, 2021.[49] Vinod Nair and Geoffrey E Hinton. Recti\ufb01ed linear unitsShlens, Pieter Abbeel, and Ashish Vaswani. Bottleneck trans-formers for visual recognition.",
+      "token_count": 271
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0066",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 66,
+      "section": "preamble",
+      "text": "Recti\ufb01ed linear unitsShlens, Pieter Abbeel, and Ashish Vaswani. Bottleneck trans-formers for visual recognition. In CVPR, 2021.[67] Andreas Steiner, Alexander Kolesnikov, Xiaohua Zhai, Rossimprove restricted boltzmann machines. In ICML, 2010.[50] Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer,Wightman, Jakob Uszkoreit, and Lucas Beyer. How to trainyour vit? data, augmentation, and regularization in visiontransformers. arXiv preprint arXiv:2106.10270, 2021.[68] Christian Szegedy, Wei Liu, Yangqing Jia, Pierre Sermanet,James Bradbury, Gregory Chanan, Trevor Killeen, ZemingLin, Natalia Gimelshein, Luca Antiga, et al. PyTorch: Animperative style, high-performance deep learning library. InNeurIPS, 2019.[51] Boris T Polyak and Anatoli B Juditsky.Acceleration ofstochastic approximation by averaging.",
+      "token_count": 243
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0067",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 67,
+      "section": "preamble",
+      "text": "PyTorch: Animperative style, high-performance deep learning library. InNeurIPS, 2019.[51] Boris T Polyak and Anatoli B Juditsky.Acceleration ofstochastic approximation by averaging. SIAM Journal onControl and Optimization, 1992.[52] Alec Radford, Jeffrey Wu, Rewon Child, David Luan, DarioScott Reed, Dragomir Anguelov, Dumitru Erhan, VincentVanhoucke, and Andrew Rabinovich. Going deeper withconvolutions. In CVPR, 2015.[69] Christian Szegedy,Vincent Vanhoucke,Sergey Ioffe,Jonathon Shlens, and Zbigniew Wojna. Rethinking the incep-tion architecture for computer vision. In CVPR, 2016.[70] Mingxing Tan, Bo Chen, Ruoming Pang, Vijay Vasudevan,Amodei, and Ilya Sutskever. Language models are unsuper-vised multitask learners. 2019.[53] Ilija Radosavovic, Justin Johnson, Saining Xie, Wan-YenMark Sandler, Andrew Howard, and Quoc V Le. Mnasnet:Platform-aware neural architecture search for mobile. InCVPR, 2019.[71] Mingxing Tan and Quoc Le.",
+      "token_count": 283
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0068",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 68,
+      "section": "preamble",
+      "text": "Mnasnet:Platform-aware neural architecture search for mobile. InCVPR, 2019.[71] Mingxing Tan and Quoc Le. Ef\ufb01cientnet: Rethinking modelLo, and Piotr Doll\u00e1r. On network design spaces for visualrecognition. In ICCV, 2019.[54] Ilija Radosavovic, Raj Prateek Kosaraju, Ross Girshick, Kaim-scaling for convolutional neural networks. In ICML, 2019.[72] Mingxing Tan and Quoc Le. Ef\ufb01cientnetv2: Smaller modelsing He, and Piotr Doll\u00e1r. Designing network design spaces.In CVPR, 2020.[55] Prajit Ramachandran, Niki Parmar, Ashish Vaswani, Irwanand faster training. In ICML, 2021.[73] Hugo Touvron, Matthieu Cord, Matthijs Douze, FranciscoBello, Anselm Levskaya, and Jonathon Shlens. Stand-aloneself-attention in vision models. NeurIPS, 2019.[56] Yongming Rao, Wenliang Zhao, Zheng Zhu, Jiwen Lu, andMassa, Alexandre Sablayrolles, and Herv\u00e9 J\u00e9gou.",
+      "token_count": 273
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0069",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 69,
+      "section": "preamble",
+      "text": "NeurIPS, 2019.[56] Yongming Rao, Wenliang Zhao, Zheng Zhu, Jiwen Lu, andMassa, Alexandre Sablayrolles, and Herv\u00e9 J\u00e9gou. Trainingdata-ef\ufb01cient image transformers & distillation through atten-tion. arXiv:2012.12877, 2020.[74] Hugo Touvron, Matthieu Cord, Alexandre Sablayrolles,Jie Zhou. Global \ufb01lter networks for image classi\ufb01cation.NeurIPS, 2021.[57] Shaoqing Ren, Kaiming He, Ross Girshick, and Jian Sun.Gabriel Synnaeve, and Herv\u00e9 J\u00e9gou.Going deeper withimage transformers. ICCV, 2021.[75] Dmitry Ulyanov, Andrea Vedaldi, and Victor Lempitsky. In-Faster R-CNN: Towards real-time object detection with regionproposal networks. In NeurIPS, 2015.[58] Henry A Rowley, Shumeet Baluja, and Takeo Kanade. Neuralstance normalization: The missing ingredient for fast styliza-tion. arXiv:1607.08022, 2016.[76] R\u00e9gis Vaillant, Christophe Monrocq, and Yann Le Cun. Orig-network-based face detection.",
+      "token_count": 284
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0070",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 70,
+      "section": "preamble",
+      "text": "Orig-network-based face detection. TPAMI, 1998.[59] Olga Russakovsky, Jia Deng, Hao Su, Jonathan Krause, San-inal approach for the localisation of objects in images. Vision,Image and Signal Processing, 1994.[77] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszko-jeev Satheesh, Sean Ma, Zhiheng Huang, Andrej Karpathy,Aditya Khosla, Michael Bernstein, Alexander C. Berg, and LiFei-Fei. ImageNet Large Scale Visual Recognition Challenge.IJCV, 2015.[60] Tim Salimans and Diederik P Kingma. Weight normalization:reit, Llion Jones, Aidan N Gomez, Lukasz Kaiser, and IlliaPolosukhin. Attention is all you need. In NeurIPS, 2017.[78] Haohan Wang, Songwei Ge, Eric P Xing, and Zachary CLipton. Learning robust global representations by penalizinglocal predictive power. NeurIPS, 2019.[79] Xiaolong Wang, Ross Girshick, Abhinav Gupta, and KaimingA simple reparameterization to accelerate training of deepneural networks.",
+      "token_count": 272
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0071",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 71,
+      "section": "preamble",
+      "text": "NeurIPS, 2019.[79] Xiaolong Wang, Ross Girshick, Abhinav Gupta, and KaimingA simple reparameterization to accelerate training of deepneural networks. In NeurIPS, 2016.[61] Mark Sandler, Andrew Howard, Menglong Zhu, Andrey Zh-He. Non-local neural networks. In CVPR, 2018.[80] Ross Wightman. GitHub repository: Pytorch image mod-moginov, and Liang-Chieh Chen. Mobilenetv2: Invertedresiduals and linear bottlenecks. In CVPR, 2018.[62] Pierre Sermanet, David Eigen, Xiang Zhang, Michael Math-els. https://github.com/rwightman/pytorch-image-models, 2019.[81] Ross Wightman, Hugo Touvron, and Herv\u00e9 J\u00e9gou. Resnetieu, Rob Fergus, and Yann LeCun. Overfeat: Integratedrecognition, localization and detection using convolutionalnetworks. In ICLR, 2014.strikes back:An improved training procedure in timm.arXiv:2110.00476, 2021.[82] Haiping Wu, Bin Xiao, Noel Codella, Mengchen Liu, XiyangDai, Lu Yuan, and Lei Zhang. Cvt: Introducing convolutionsto vision transformers.",
+      "token_count": 295
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0072",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 72,
+      "section": "preamble",
+      "text": "Cvt: Introducing convolutionsto vision transformers. ICCV, 2021.[83] Yuxin Wu and Kaiming He. Group normalization. In ECCV,2018.[84] Yuxin Wu and Justin Johnson. Rethinking \"batch\" in batch-norm. arXiv:2105.07576, 2021.[85] Tete Xiao, Yingcheng Liu, Bolei Zhou, Yuning Jiang, andJian Sun. Uni\ufb01ed perceptual parsing for scene understanding.In ECCV, 2018.[86] Tete Xiao, Mannat Singh, Eric Mintun, Trevor Darrell, PiotrDoll\u00e1r, and Ross Girshick. Early convolutions help transform-ers see better. In NeurIPS, 2021.[87] Saining Xie, Ross Girshick, Piotr Doll\u00e1r, Zhuowen Tu, andKaiming He. Aggregated residual transformations for deepneural networks. In CVPR, 2017.[88] Weijian Xu, Yifan Xu, Tyler Chang, and Zhuowen Tu. Co-scale conv-attentional image transformers. ICCV, 2021.[89] Sangdoo Yun, Dongyoon Han, Seong Joon Oh, SanghyukChun, Junsuk Choe, and Youngjoon Yoo.",
+      "token_count": 287
+    },
+    {
+      "chunk_id": "2201.03545_chunk_0073",
+      "arxiv_id": "2201.03545",
+      "chunk_index": 73,
+      "section": "preamble",
+      "text": "ICCV, 2021.[89] Sangdoo Yun, Dongyoon Han, Seong Joon Oh, SanghyukChun, Junsuk Choe, and Youngjoon Yoo. Cutmix: Regu-larization strategy to train strong classi\ufb01ers with localizablefeatures. In ICCV, 2019.[90] Hongyi Zhang, Moustapha Cisse, Yann N Dauphin, and DavidLopez-Paz. mixup: Beyond empirical risk minimization. InICLR, 2018.[91] Zhun Zhong, Liang Zheng, Guoliang Kang, Shaozi Li, andYi Yang. Random erasing data augmentation. In AAAI, 2020.[92] Bolei Zhou, Hang Zhao, Xavier Puig, Tete Xiao, Sanja Fidler,Adela Barriuso, and Antonio Torralba. Semantic understand-ing of scenes through the ADE20K dataset. IJCV, 2019.",
+      "token_count": 215
+    }
+  ]
+}

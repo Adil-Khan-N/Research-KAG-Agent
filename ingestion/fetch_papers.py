@@ -19,31 +19,39 @@ RAW_DIR.mkdir(parents=True, exist_ok=True)
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
 VISION_TRANSFORMER_PAPERS = [
-    "2010.11929",  # ViT
-    "1706.03762",  # Attention Is All You Need
-    "2012.12877",  # DeiT
-    "2103.14030",  # Swin V1
-    "2111.09883",  # Swin V2
-    "2111.06377",  # MAE
-    "2208.00173",  # BEiT V2
-    "2106.08254",  # BEiT V1
-    "2104.01136",  # PVT
-    "2102.12122",  # TNT
-    "2105.15082",  # CvT
-    "2103.15808",  # CrossViT
-    "2106.04560",  # LocalViT
-    "2005.12872",  # DETR
-    "2203.23743",  # DINO
-    "2104.11227",  # Segmenter
-    "2107.14795",  # CoAtNet
-    "2103.10697",  # LeViT
-    "2101.11605",  # T2T-ViT
-    "2106.10270",  # How to train ViTs
-    "2112.13492",  # MetaFormer
+    # --- Existing 24 verified papers ---
+    "1706.03762",  # Attention Is All You Need (Transformer)
+    "2005.12872",  # DETR: End-to-End Object Detection with Transformers
+    "2010.11929",  # ViT: An Image is Worth 16x16 Words
+    "2012.12877",  # DeiT: Training data-efficient image transformers
+    "2101.11605",  # BoTNet: Bottleneck Transformers for Visual Recognition
+    "2102.12122",  # PVT: Pyramid Vision Transformer
+    "2103.10697",  # ConViT: Soft Convolutional Inductive Biases
+    "2103.14030",  # Swin Transformer V1
+    "2103.15808",  # CvT: Introducing Convolutions to Vision Transformers
+    "2104.01136",  # LeViT: a Vision Transformer in ConvNet's Clothing
+    "2104.11227",  # MViT: Multiscale Vision Transformers
+    "2105.15082",  # M6-T: Exploring Sparse Expert Models
+    "2106.04560",  # Scaling Vision Transformers
+    "2106.08254",  # BEiT: BERT Pre-Training of Image Transformers
+    "2106.10270",  # How to train your ViT? (AugReg)
+    "2107.14795",  # Perceiver IO
+    "2108.01072",  # S^2-MLPv2: Improved Spatial-Shift MLP
     "2110.02178",  # MobileViT
-    "2108.01072",  # ViT-Adapter
-    "2204.07118",  # DeiT III
-    "2209.07399",  # Benchmarking ViTs
+    "2111.06377",  # MAE: Masked Autoencoders Are Scalable Vision Learners
+    "2111.09883",  # Swin Transformer V2
+    "2112.13492",  # Vision Transformer for Small-Size Datasets (SPT/LSA)
+    "2204.07118",  # DeiT III: Revenge of the ViT
+    "2208.00173",  # A Survey on Masked Autoencoder for SSL in Vision
+    "2209.07399",  # A Light Recipe to Train Robust Vision Transformers
+    
+    # --- 6 New Verified Additions (Option A Expansion -> 30 papers) ---
+    "2104.14294",  # DINO: Emerging Properties in Self-Supervised Vision Transformers
+    "2103.00020",  # CLIP: Learning Transferable Visual Models From NL Supervision
+    "2105.05633",  # Segmenter: Transformer for Semantic Segmentation
+    "2106.04803",  # CoAtNet: Marrying Convolution and Attention for All Data Sizes
+    "2111.09886",  # SimMIM: A Simple Framework for Masked Image Modeling
+    "2201.03545",  # ConvNeXt: A ConvNet for the 2020s
 ]
 
 def fetch_metadata(arxiv_ids):

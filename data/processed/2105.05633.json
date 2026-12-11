@@ -1,0 +1,465 @@
+{
+  "arxiv_id": "2105.05633",
+  "title": "Segmenter: Transformer for Semantic Segmentation",
+  "authors": [
+    "Robin Strudel",
+    "Ricardo Garcia",
+    "Ivan Laptev",
+    "Cordelia Schmid"
+  ],
+  "year": 2021,
+  "abstract": "Image segmentation is often ambiguous at the level of individual image patches and requires contextual information to reach label consensus. In this paper we introduce Segmenter, a transformer model for semantic segmentation. In contrast to convolution-based methods, our approach allows to model global context already at the first layer and throughout the network. We build on the recent Vision Transformer (ViT) and extend it to semantic segmentation. To do so, we rely on the output embeddings corresponding to image patches and obtain class labels from these embeddings with a point-wise linear decoder or a mask transformer decoder. We leverage models pre-trained for image classification and show that we can fine-tune them on moderate sized datasets available for semantic segmentation. The linear decoder allows to obtain excellent results already, but the performance can be further improved by a mask transformer generating class masks. We conduct an extensive ablation study to show the impact of the different parameters, in particular the performance is better for large models and small patch sizes. Segmenter attains excellent results for semantic segmentation. It outperforms the state of the art on both ADE20K and Pascal Context datasets and is competitive on Cityscapes.",
+  "categories": [
+    "cs.CV",
+    "cs.AI",
+    "cs.LG"
+  ],
+  "pdf_url": "https://arxiv.org/pdf/2105.05633v3",
+  "page_count": 17,
+  "sections_found": [
+    "preamble"
+  ],
+  "total_chunks": 55,
+  "chunks": [
+    {
+      "chunk_id": "2105.05633_chunk_0000",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 0,
+      "section": "preamble",
+      "text": "Segmenter: Transformer for Semantic SegmentationRobin Strudel*Inria\u2020Ricardo Garcia*Inria\u2020Ivan LaptevInria\u2020Cordelia SchmidInria\u2020Segmentation mapPatch attention mapsAbstractSkyImage segmentation is often ambiguous at the level ofindividual image patches and requires contextual informa-tion to reach label consensus. In this paper we introduceSegmenter, a transformer model for semantic segmentation.In contrast to convolution-based methods, our approachallows to model global context already at the \ufb01rst layerand throughout the network. We build on the recent VisionTransformer (ViT) and extend it to semantic segmentation.To do so, we rely on the output embeddings correspondingto image patches and obtain class labels from these embed-dings with a point-wise linear decoder or a mask trans-former decoder. We leverage models pre-trained for im-age classi\ufb01cation and show that we can \ufb01ne-tune them onmoderate sized datasets available for semantic segmenta-tion. The linear decoder allows to obtain excellent resultsalready, but the performance can be further improved by amask transformer generating class masks. We conduct anextensive ablation study to show the impact of the differentparameters, in particular the performance is better for largemodels and small patch sizes. Segmenter attains excellentresults for semantic segmentation.",
+      "token_count": 270
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0001",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 1,
+      "section": "preamble",
+      "text": "We conduct anextensive ablation study to show the impact of the differentparameters, in particular the performance is better for largemodels and small patch sizes. Segmenter attains excellentresults for semantic segmentation. It outperforms the stateof the art on both ADE20K and Pascal Context datasets andis competitive on Cityscapes.PersonSidewalkDespite much effort and large progress over recent years[10, 22, 31, 37, 48, 65, 66], image segmentation remains achallenging problem due to rich intra-class variation, con-text variation and ambiguities originating from occlusionsand low image resolution.1. IntroductionSemantic segmentation is a challenging computer vi-sion problem with a wide range of applications includ-ing autonomous driving, robotics, augmented reality, im-age editing, medical imaging and many others [27, 28, 45].The goal of semantic segmentation is to assign each im-age pixel to a category label corresponding to the under-lying object and to provide high-level image representa-tions for target tasks, e.g. detecting the boundaries of peo-ple and their clothes for virtual try-on applications [29].Recent approaches to semantic segmentation typicallyrely on convolutional encoder-decoder architectures wherethe encoder generates low-resolution image features and thedecoder upsamples features to segmentation maps with per-pixel class scores.",
+      "token_count": 276
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0002",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 2,
+      "section": "preamble",
+      "text": "State-of-the-art methods deploy FullyConvolutional Networks (FCN) [44] and achieve impres-sive results on challenging segmentation benchmarks [10,23, 57, 58, 60, 64, 66]. These methods rely on learnablestacked convolutions that can capture semantically rich in-formation and have been highly successful in computer vi-sion.The local nature of convolutional \ufb01lters, however,*Equal contribution.\u2020Inria, \u00b4Ecole normale sup\u00b4erieure, CNRS, PSL Research University,75005 Paris, France.Code: https://github.com/rstrudel/segmenterlimits the access to the global information in the image.Meanwhile, such information is particularly important forsegmentation where the labeling of local patches often de-pends on the global image context. To circumvent this issue,DeepLab methods [8, 9, 10] introduce feature aggregationwith dilated convolutions and spatial pyramid pooling. Thisallows to enlarge the receptive \ufb01elds of convolutional net-works and to obtain multi-scale features. Following recentprogresses in NLP [50], several segmentation methods ex-plore alternative aggregation schemes based on channel orspatial [22, 23, 61] attention and point-wise [66] attention tobetter capture contextual information. Such methods, how-ever, still rely on convolutional backbones and are, hence,biased towards local interactions.",
+      "token_count": 297
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0003",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 3,
+      "section": "preamble",
+      "text": "Such methods, how-ever, still rely on convolutional backbones and are, hence,biased towards local interactions. An extensive use of spe-cialised layers to remedy this bias [8, 10, 22, 58] suggestslimitations of convolutional architectures for segmentation.with fast inference and good performances. (iii) We pro-pose a transformer-based decoder generating class maskswhich outperforms our linear baseline and can be extendedto perform more general image segmentation tasks. (iv) Wedemonstrate that our approach yields state-of-the-art resultson both ADE20K [68] and Pascal Context [38] datasets andis competitive on Cityscapes [14].2. Related workSemantic segmentation.Methods based on Fully Convo-lutional Networks (FCN) combined with encoder-decoderarchitectures have become the dominant approach to se-mantic segmentation. Initial approaches [21, 36, 39, 40]rely on a stack of consecutive convolutions followed by spa-tial pooling to perform dense predictions. Consecutive ap-proaches [1, 4, 34, 41, 43] upsample high-level feature mapsand combine them with low-level feature maps during de-coding to both capture global information and recover sharpobject boundaries.",
+      "token_count": 262
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0004",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 4,
+      "section": "preamble",
+      "text": "Consecutive ap-proaches [1, 4, 34, 41, 43] upsample high-level feature mapsand combine them with low-level feature maps during de-coding to both capture global information and recover sharpobject boundaries. To enlarge the receptive \ufb01eld of convolu-tions in the \ufb01rst layers, several approaches [8, 33, 59] haveproposed dilated or atrous convolutions. To capture globalinformation in higher layers, recent work [9, 10, 65] em-ploys spatial pyramid pooling to capture multi-scale con-textual information. Combining these enhancements alongwith atrous spatial pyramid pooling, Deeplabv3+ [10] pro-poses a simple and effective encoder-decoder FCN archi-tecture. Recent work [22, 23, 57, 58, 61, 66] replace coarsepooling by attention mechanisms on top of the encoder fea-ture maps to better capture long-range dependencies.To overcome these limitations, we formulate the prob-lem of semantic segmentation as a sequence-to-sequenceproblem and use a transformer architecture [50] to leveragecontextual information at every stage of the model.",
+      "token_count": 246
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0005",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 5,
+      "section": "preamble",
+      "text": "By de-sign, transformers can capture global interactions betweenelements of a scene and have no built-in inductive prior,see Figure 1.However, the modeling of global interac-tions comes at a quadratic cost which makes such meth-ods prohibitively expensive when applied to raw image pix-els [11]. Following the recent work on Vision Transform-ers (ViT) [19, 49], we split the image into patches andtreat linear patch embeddings as input tokens for the trans-former encoder. The contextualized sequence of tokens pro-duced by the encoder is then upsampled by a transformerdecoder to per-pixel class scores. For decoding, we con-sider either a simple point-wise linear mapping of patchembeddings to class scores or a transformer-based decod-ing scheme where learnable class embeddings are processedjointly with patch tokens to generate class masks. We con-duct an extensive study of transformers for segmentationby ablating model regularization, model size, input patchsize and its trade-off between accuracy and performance.Our Segmenter approach attains excellent results while re-maining simple, \ufb02exible and fast. In particular, when us-ing large models with small input patch size the best modelreaches a mean IoU of 53.63% on the challenging ADE20K[68] dataset, surpassing all previous state-of-the-art convo-lutional approaches by a large margin of 5.3%.",
+      "token_count": 294
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0006",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 6,
+      "section": "preamble",
+      "text": "Such im-provement partly stems from the global context captured byour method at every stage of the model as highlighted inFigure 1.While recent segmentation methods are mostly focusedon improving FCN, the restriction to local operations im-posed by convolutions may imply inef\ufb01cient processing ofglobal image context and suboptimal segmentation results.Hence, we propose a pure transformer architecture that cap-tures global context at every layer of the model during theencoding and decoding stages.Transformers for vision.Transformers [50] are nowstate of the art in many Natural Language Processing (NLP)tasks. Such models rely on self-attention mechanisms andcapture long-range dependencies among tokens (words) ina sentence. In addition, transformers are well suited for par-allelization, facilitating training on large datasets.",
+      "token_count": 161
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0007",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 7,
+      "section": "preamble",
+      "text": "Such models rely on self-attention mechanisms andcapture long-range dependencies among tokens (words) ina sentence. In addition, transformers are well suited for par-allelization, facilitating training on large datasets. The suc-cess of transformers in NLP has inspired several methodsin computer vision combining CNNs with forms of self-attention to address object detection [7], semantic segmen-tation [53], panoptic segmentation [51], video processing[54] and few-shot classi\ufb01cation [18].In summary, our work provides the following four con-tributions: (i) We propose a novel approach to semantic seg-mentation based on the Vision Transformer (ViT) [19] thatdoes not use convolutions, captures contextual informationby design and outperforms FCN based approaches. (ii) Wepresent a family of models with varying levels of resolu-tion which allows to trade-off between precision and run-time, ranging from state-of-the-art performance to modelsRecently, the Vision Transformer (ViT) [19] introduceda convolution-free transformer architecture for image clas-si\ufb01cation where input images are processed as sequencesof patch tokens.While ViT requires training on verylarge datasets, DeiT [49] proposes a token-based distilla-tion strategy and obtains a competitive vision transformertrained on the ImageNet-1k [16] dataset using a CNN as ateacher.",
+      "token_count": 286
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0008",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 8,
+      "section": "preamble",
+      "text": "Concurrent work extends this work to video classi-\ufb01cation [2, 6] and semantic segmentation [35, 67]. In moredetail, SETR [67] uses a ViT backbone and a standard CNNdecoder. Swin Transformer [35] uses a variant of ViT, com-posed of local windows, shifted between layers and Upper-Net as a pyramid FCN decoder.into a 1D vector and then linearly projected to a patchembedding to produce a sequence of patch embeddingsx0 = [Ex1, ..., ExN] \u2208RN\u00d7D where E \u2208RD\u00d7(P 2C).To capture positional information, learnable position em-beddings pos = [pos1, ..., posN] \u2208RN\u00d7D are added to thesequence of patches to get the resulting input sequence oftokens z0 = x0 + pos.Here, we propose Segmenter, a transformer encoder-decoder architecture for semantic image segmentation. Ourapproach relies on a ViT backbone and introduces a maskdecoder inspired by DETR [7]. Our architecture does notuse convolutions, captures global image context by designand results in competitive performance on standard imagesegmentation benchmarks.A transformer [50] encoder composed of L layers is ap-plied to the sequence of tokens z0 to generate a sequence ofcontextualized encodings zL \u2208RN\u00d7D.",
+      "token_count": 279
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0009",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 9,
+      "section": "preamble",
+      "text": "A transformer layerconsists of a multi-headed self-attention (MSA) block fol-lowed by a point-wise MLP block of two layers with layernorm (LN) applied before every block and residual connec-tions added after every block:3. Our approach: Segmenterai\u22121=MSA(LN(zi\u22121)) + zi\u22121,(1)zi=MLP(LN(ai\u22121)) + ai\u22121,(2)Segmenter is based on a fully transformer-basedencoder-decoder architecture mapping a sequence of patchembeddings to pixel-level class annotations. An overviewof the model is shown in Figure 2. The sequence of patchesis encoded by a transformer encoder described in Section3.1 and decoded by either a point-wise linear mapping ora mask transformer described in Section 3.2. Our model istrained end-to-end with a per-pixel cross-entropy loss. Atinference time, argmax is applied after upsampling to ob-tain a single class per pixel.where i \u2208{1, ..., L}.The self-attention mechanism iscomposed of three point-wise linear layers mapping tokensto intermediate representations, queries Q \u2208RN\u00d7d, keysK \u2208RN\u00d7d and values V \u2208RN\u00d7d. Self-attention is thencomputed as followsQKTMSA(Q, K, V) = softmaxV.(3)3.1.",
+      "token_count": 285
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0010",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 10,
+      "section": "preamble",
+      "text": "Self-attention is thencomputed as followsQKTMSA(Q, K, V) = softmaxV.(3)3.1. EncoderAn image x \u2208RH\u00d7W \u00d7C is split into a sequence ofpatches x = [x1, ..., xN] \u2208RN\u00d7P 2\u00d7C where (P, P) isthe patch size, N = HW/P 2 is the number of patchesand C is the number of channels. Each patch is \ufb02attenedThe transformer encoder maps the input sequence z0 =[z0,1, ..., z0,N] of embedded patches with position encod-ing to zL = [zL,1, ..., zL,N], a contextualized encoding se-quence containing rich semantic information used by thedecoder. In the following section we introduce the decoder.3.2. DecoderModelBackbone Layers Token size Heads ParamsThe sequence of patch encodings zL \u2208RN\u00d7D is de-coded to a segmentation map s \u2208RH\u00d7W \u00d7K where K is thenumber of classes. The decoder learns to map patch-levelencodings coming from the encoder to patch-level classscores. Next these patch-level class scores are upsampledby bilinear interpolation to pixel-level scores. We describein the following a linear decoder, which serves as a baseline,and our approach, a mask transformer, see Figure 2.Linear.",
+      "token_count": 282
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0011",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 11,
+      "section": "preamble",
+      "text": "Next these patch-level class scores are upsampledby bilinear interpolation to pixel-level scores. We describein the following a linear decoder, which serves as a baseline,and our approach, a mask transformer, see Figure 2.Linear. A point-wise linear layer is applied to the patchencodings zL \u2208RN\u00d7D to produce patch-level class logitszlin \u2208RN\u00d7K. The sequence is then reshaped into a 2Dfeature map slin \u2208RH/P \u00d7W/P \u00d7K and bilinearly upsam-pled to the original image size s \u2208RH\u00d7W \u00d7K. A softmaxis then applied on the class dimension to obtain the \ufb01nalsegmentation map.Mask Transformer.For the transformer-based decoder,we introduce a set of K learnable class embeddings cls =[cls1, ..., clsK] \u2208RK\u00d7D where K is the number of classes.Each class embedding is initialized randomly and assignedto a single semantic class. It will be used to generate theclass mask. The class embeddings cls are processed jointlywith patch encodings zL by the decoder as depicted in Fig-ure 2. The decoder is a transformer encoder composed of Mlayers.",
+      "token_count": 240
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0012",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 12,
+      "section": "preamble",
+      "text": "It will be used to generate theclass mask. The class embeddings cls are processed jointlywith patch encodings zL by the decoder as depicted in Fig-ure 2. The decoder is a transformer encoder composed of Mlayers. Our mask transformer generates K masks by com-puting the scalar product between L2-normalized patch em-beddings z\u2032Seg-TiViT-Ti1219236MSeg-SViT-S12384622MSeg-BViT-B127681286MSeg-B\u2020 DeiT-B127681286MSeg-LViT-L24102416307M4.1. Datasets and metricsADE20K [68]. This dataset contains challenging sceneswith \ufb01ne-grained labels and is one of the most challengingsemantic segmentation datasets. The training set contains20,210 images with 150 semantic classes. The validationand test set contain 2,000 and 3,352 images respectively.Pascal Context [38]. The training set contains 4,996 im-ages with 59 semantic classes plus a background class. Thevalidation set contains 5,104 images.Cityscapes [14]. The dataset contains 5,000 images from50 different cities with 19 semantic classes. There are 2,975images in the training set, 500 images in the validation setand 1,525 images in the test set.Metrics.",
+      "token_count": 280
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0013",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 13,
+      "section": "preamble",
+      "text": "The dataset contains 5,000 images from50 different cities with 19 semantic classes. There are 2,975images in the training set, 500 images in the validation setand 1,525 images in the test set.Metrics. We report Intersection over Union (mIoU) aver-aged over all classes.M \u2208RN\u00d7D and class embeddings c \u2208RK\u00d7D4.2. Implementation detailsoutput by the decoder. The set of class masks is computedas followsTransformer models. For the encoder, we build upon thevision transformer ViT [19] and consider \u201dTiny\u201d, \u201dSmall\u201d,\u201dBase\u201d and \u201dLarge\u201d models described in Table 1. The pa-rameters varying in the transformer encoder are the num-ber of layers and the token size. The head size of a multi-headed self-attention (MSA) block is \ufb01xed to 64, the num-ber of heads is the token size divided by the head size andthe hidden size of the MLP following MSA is four times thetoken size. We also use DeiT [49], a variant of the visiontransformer. We consider models representing the image atdifferent resolutions and use input patch sizes 8\u00d78, 16\u00d716and 32\u00d732. In the following, we use an abbreviation todescribe the model variant and patch size, for instance Seg-B/16 denotes the \u201dBase\u201d variant with 16\u00d716 input patchsize.",
+      "token_count": 298
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0014",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 14,
+      "section": "preamble",
+      "text": "In the following, we use an abbreviation todescribe the model variant and patch size, for instance Seg-B/16 denotes the \u201dBase\u201d variant with 16\u00d716 input patchsize. Models based on DeiT are denoted with a \u2020, for in-stance Seg-B\u2020/16.ImageNet pre-training. Our Segmenter models are pre-trained on ImageNet, ViT is pre-trained on ImageNet-21kwith strong data augmentation and regularization [47] andits variant DeiT is pre-trained on ImageNet-1k. The origi-nal ViT models [19] have been trained with random crop-ping only, whereas the training procedure proposed by [47]uses a combination of dropout [46] and stochastic depth[30] as regularization and Mixup [62] and RandAugment[15] as data augmentations.This signi\ufb01cantly improvesthe ImageNet top-1 accuracy, i.e., it obtains a gain of +2%on ViT-B/16. We \ufb01ne-tuned ViT-B/16 on ADE20K withMcT(4)Masks(z\u2032M, c) = z\u2032where Masks(z\u2032M, c)\u2208RN\u00d7K is a set of patch se-quence.",
+      "token_count": 264
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0015",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 15,
+      "section": "preamble",
+      "text": "Each mask sequence is then reshaped into a 2Dmask to form smask\u2208RH/P \u00d7W/P \u00d7K and bilinearlyupsampled to the original image size to obtain a featuremap s \u2208RH\u00d7W \u00d7K. A softmax is then applied on theclass dimension followed by a layer norm to obtain pixel-wise class score forming the \ufb01nal segmentation map. Themasks sequences are softly exclusive to each other i.e.PKk=1 si,j,k = 1 for all (i, j) \u2208H \u00d7 W.Our mask transformer is inspired by DETR [7], Max-DeepLab [52] and SOLO-v2 [55] which introduce objectembeddings [7] to produce instance masks [52, 55]. How-ever, unlike our method, MaxDeep-Lab uses an hybrid ap-proach based on CNNs and transformers and splits the pixeland class embeddings into two streams because of compu-tational constraints. Using a pure transformer architectureand leveraging patch level encodings, we propose a sim-ple approach that processes the patch and class embeddingsjointly during the decoding phase. Such approach allows toproduce dynamical \ufb01lters, changing with the input.",
+      "token_count": 246
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0016",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 16,
+      "section": "preamble",
+      "text": "Using a pure transformer architectureand leveraging patch level encodings, we propose a sim-ple approach that processes the patch and class embeddingsjointly during the decoding phase. Such approach allows toproduce dynamical \ufb01lters, changing with the input. Whilewe address semantic segmentation in this work, our masktransformer can also be directly adapted to perform panop-tic segmentation by replacing the class embeddings by ob-ject embeddings.(a) Patch size 32 \u00d7 32(b) Patch size 16 \u00d7 16(c) Patch size 8 \u00d7 8(d) Ground Truthmodels from [19] and [47] and observe a signi\ufb01cant differ-ence, namely a mIoU of 45.69% and 48.06% respectively.In the following, all the Segmenter models will be initial-ized with the improved ViT models from [47]. We use pub-licly available models provided by the image classi\ufb01cationlibrary timm [56] and Google research [20]. Both modelsare pre-trained at an image resolution of 224 and \ufb01ne-tunedon ImageNet-1k at a resolution of 384, except for ViT-B/8which has been \ufb01ne-tuned at a resolution of 224. We keepthe patch size \ufb01xed and \ufb01ne-tune the models for the se-mantic segmentation task at higher resolution depending onthe dataset.",
+      "token_count": 293
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0017",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 17,
+      "section": "preamble",
+      "text": "We keepthe patch size \ufb01xed and \ufb01ne-tune the models for the se-mantic segmentation task at higher resolution depending onthe dataset. As the patch size is \ufb01xed, increasing resolu-tion results in longer token sequences. Following [19], webilinearly interpolate the pre-trained position embeddingsaccording to their original position in the image to matchthe \ufb01ne-tuning sequence length. The decoders, describedin Section 3.2 are initialized with random weights from atruncated normal distribution [25].Data augmentation. During training, we follow the stan-dard pipeline from the semantic segmentation library MM-Segmentation [13], which does mean substraction, randomresizing of the image to a ratio between 0.5 and 2.0 and ran-dom left-right \ufb02ipping. We randomly crop large images andpad small images to a \ufb01xed size of 512\u00d7512 for ADE20K,480\u00d7480 for Pascal-Context and 768\u00d7768 for Cityscapes.On ADE20K, we train our largest model Seg-L-Mask/16with a resolution of 640\u00d7640, matching the resolution usedby the Swin Transformer [35].Optimization.",
+      "token_count": 249
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0018",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 18,
+      "section": "preamble",
+      "text": "To \ufb01ne-tune the pre-trained models for thesemantic segmentation task, we use the standard pixel-wisecross-entropy loss without weight rebalancing.We usestochastic gradient descent (SGD) [42] as the optimizerwith a base learning rate \u03b30 and set weight decay to 0. Fol-lowing the seminal work of DeepLab [33] we adopt the\u201dpoly\u201d learning rate decay \u03b3 = \u03b30 (1 \u2212NiterNtotal )0.9 whereNiter and Ntotal represent the current iteration number andthe total iteration number. For ADE20K, we set the baselearning rate \u03b30 to 10\u22123 and train for 160K iterations witha batch size of 8.",
+      "token_count": 152
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0019",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 19,
+      "section": "preamble",
+      "text": "For ADE20K, we set the baselearning rate \u03b30 to 10\u22123 and train for 160K iterations witha batch size of 8. For Pascal Context, we set \u03b30 to 10\u22123Stochastic Depth0.00.10.2Dropout0.045.01 45.37 45.100.142.02 42.30 41.140.236.49 36.63 35.67MethodBackbone Patch size Im/sec ImNet acc. mIoU (SS)Seg-Ti/16ViT-Ti1639678.639.03Seg-S/32ViT-S32103280.540.64Seg-S/16ViT-S1619683.745.37Seg-B\u2020/16 DeiT-B169285.247.08Seg-B/32ViT-B3251683.343.07Seg-B/16ViT-B169286.048.06Seg-B/8ViT-B8785.749.54Seg-L/16ViT-L163387.150.71Inference. To handle varying image sizes during inference,we use a sliding-window with a resolution matching thetraining size.",
+      "token_count": 248
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0020",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 20,
+      "section": "preamble",
+      "text": "To handle varying image sizes during inference,we use a sliding-window with a resolution matching thetraining size. For multi-scale inference, following standardpractice [10] we use rescaled versions of the image withscaling factors of (0.5, 0.75, 1.0, 1.25, 1.5, 1.75) and left-right \ufb02ipping and average the results.4.3. Ablation studyIn this section, we ablate different variants of our ap-proach on the ADE20K validation set.We investigatemodel regularization, model size, patch size, model perfor-mance, training dataset size, compare Segmenter to convo-lutional approaches and evaluate different decoders. Unlessstated otherwise, we use the baseline linear decoder and re-port results using single-scale inference.Regularization. We \ufb01rst compare two forms of regulariza-tion, dropout [46] and stochastic depth [30], and show thatstochastic depth consistently improves transformer train-ing for segmentation.CNN models rely on batch nor-and train for 80K iterations with a batch size of 16.",
+      "token_count": 232
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0021",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 21,
+      "section": "preamble",
+      "text": "ForCityscapes, we set \u03b30 to 10\u22122 and train for 80K itera-tions with a batch size of 8.The schedule is similar toDeepLabv3+ [10] with learning rates divided by a factor10 except for Cityscapes where we use a factor of 1.MethodDecoder Small Medium Large mIoU (SS)DeepLab RNeSt-101 UNet37.8550.8950.6746.47Seg-B/32Linear31.9547.8249.4443.07Seg-B-Mask/32Mask32.2949.4450.8244.19Seg-B\u2020/16Linear38.3150.9152.0847.10Seg-B\u2020-Mask/16Mask40.4951.3754.2448.70Seg-B/16Linear39.5751.3253.2848.06Seg-B-Mask/16Mask40.1652.6152.6648.48Seg-B/8Linear41.4354.3552.8549.54Seg-L/16Linear42.0854.6755.3950.71Seg-L-Mask/16Mask42.0254.8357.0651.30Dataset Size4k8k12k16k20kmalization [32] which also acts as a regularizer.",
+      "token_count": 285
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0022",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 22,
+      "section": "preamble",
+      "text": "In con-trast, transformers are usually composed of layer normaliza-tion [3] combined with dropout as a regularizer during train-ing [17, 19]. Dropout randomly ignores tokens given as in-put of a block and stochastic depth randomly skips a learn-able block of the model during the forward pass. We com-pare regularizations on Seg-S/16 based on ViT-S/16 back-bone. Table 2 shows that stochastic depth set to 0.1, drop-ping 10% of the layers randomly, consistently improvesthe performance, with 0.36% when the dropout is set to 0compared to the baseline without regularization. Dropoutconsistently hurts performances, either alone or when com-bined with stochastic depth. This is consistent with [49]which observed the negative impact of dropout for imageclassi\ufb01cation. From now on, all the models will be trainedwith stochastic depth set to 0.1 and without dropout.Transformer size. We now study the impact of transform-ers size on performance by varying the number of layersand the tokens size for a \ufb01xed patch size of 16. Table 3shows that performance scales nicely with the backbone ca-pacity. When doubling the token dimension, from Seg-S/16to Seg-B/16, we get a 2.69% improvement.",
+      "token_count": 280
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0023",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 23,
+      "section": "preamble",
+      "text": "Table 3shows that performance scales nicely with the backbone ca-pacity. When doubling the token dimension, from Seg-S/16to Seg-B/16, we get a 2.69% improvement. When doublingthe number of layers, from Seg-B/16 to Seg-L/16, we getan improvement of 2.65%. Finally, our largest Segmentermodel, Seg-L/16, achieves a strong mIoU of 50.71% with asimple decoding scheme on the ADE20K validation datasetwith single scale inference. The absence of tasks-speci\ufb01clayers vastly used in FCN models suggests that transformerbased methods provide more expressive models, well suitedfor semantic segmentation.Patch size. Representing an image with a patch sequenceprovides a simple way to trade-off between speed and accu-racy by varying the patch size. While increasing the patchsize results in a coarser representation of the image, it re-mIoU (SS)38.31 41.87 43.42 44.61 45.37sults in a smaller sequence that is faster to process. Thethird and fourth parts of Table 3 report the performance forViT backbones and varying patch sizes. We observe that thepatch size is a key factor for semantic segmentation perfor-mance. It is similarly important to the model size.",
+      "token_count": 281
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0024",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 24,
+      "section": "preamble",
+      "text": "Thethird and fourth parts of Table 3 report the performance forViT backbones and varying patch sizes. We observe that thepatch size is a key factor for semantic segmentation perfor-mance. It is similarly important to the model size. Indeed,going from a patch size 32 to 16 we observe an improve-ment of 5% for Seg-B. For Seg-B, we also report resultsfor a patch size of 8 and report an mIoU of 49.54%, re-ducing the gap from ViT-B/8 to ViT-L/16 to 1.17% whilerequiring substantially fewer parameters. This trend showsthat reducing the patch size is a robust source of improve-ment which does not introduce any parameters but requiresto compute attention over longer sequences, increasing thecompute time and memory footprint. If it was computation-ally feasible, ViT-L/8 would probably be the best perform-ing model. Going towards more computation and memoryef\ufb01cient transformers handling larger sequence of smallerpatches is a promising direction.To further study the impact of patch size, we show seg-mentation maps generated by Segmenter models with de-creasing patch size in Figure 3. We observe that for a patchsize of 32, the model learns a globally meaningful seg-mentation but produces poor boundaries, for example thetwo persons on the left are predicted by a single blob.",
+      "token_count": 287
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0025",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 25,
+      "section": "preamble",
+      "text": "We observe that for a patchsize of 32, the model learns a globally meaningful seg-mentation but produces poor boundaries, for example thetwo persons on the left are predicted by a single blob. Re-ducing the patch size leads to considerably sharper bound-aries as can be observed when looking at the contours ofpersons. Hard to segment instances as the thin streetlightpole in the background are only captured at a resolutionof 8. In Table 4, we report mean IoU with respect to theobject size and compare Segmenter to DeepLabv3+ withResNeSt backbone. To reproduce DeepLabv3+ results, weused models from the MMSegmentation library [13]. Weobserve how Seg-B/8 improvement over Seg-B/16 comesmostly from small and medium instances with a gain of1.27% and 1.74% respectively. Also, we observe that over-all the biggest improvement of Segmenter over DeepLabcomes from large instances where Seg-L-Mask/16 showsan improvement of 6.39%.Decoder variants. In this section, we compare differentdecoder variants. We evaluate the mask transformer intro-duced in Section 3.2 and compare it to the linear baseline.The mask transformer has 2 layers with the same token andhidden size as the encoder. Table 4 reports the mean IoUperformance. The mask transformer provides consistent im-provements over the linear baseline.",
+      "token_count": 289
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0026",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 26,
+      "section": "preamble",
+      "text": "Table 4 reports the mean IoUperformance. The mask transformer provides consistent im-provements over the linear baseline. The most signi\ufb01cantgain of 1.6% is obtained for Seg-B\u2020/16, for Seg-B-Mask/32we obtain a 1.1% improvement and for Seg-L/16 a gain of0.6%. In Table 4 we also examine the gain of different mod-els with respect to the object size. We observe gains bothon small and large objects, showing the bene\ufb01t of using dy-namical \ufb01lters. In most cases the gain is more signi\ufb01cant forlarge objects, i.e., 1.4% for Seg-B/32, 2.1% for Seg-B\u2020/16and and 1.7% for Seg-L/16. The class embeddings learnedby the mask transformer are semantically meaningful, i.e.,similar classes are nearby, see Figure 8 for more details.Transformer versus FCN. Table 4 and Table 6 compareour approach to FCN models and DeepLabv3+ [10] withResNeSt backbone [63], one of the best fully-convolutionalapproaches. Our transformer approach provides a signif-icant improvement over this state-of-the-art convolutionalapproach, highlighting the ability of transformers to captureglobal scene understanding.",
+      "token_count": 287
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0027",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 27,
+      "section": "preamble",
+      "text": "Our transformer approach provides a signif-icant improvement over this state-of-the-art convolutionalapproach, highlighting the ability of transformers to captureglobal scene understanding. Segmenter consistently out-performs DeepLab on large instances with an improvementof more than 4% for Seg-L/16 and 6% for Seg-L-Mask/16.However, DeepLab performs similarly to Seg-B/16 on smalland medium instances while having a similar number of pa-rameters. Seg-B/8 and Seg-L/16 perform best on small andmedium instances though at higher computational cost.Performance. In Figure 4, we compare our models to sev-eral state-of-the-art methods in terms of images per sec-onds and mIoU and show a clear advantage of Segmenterover FCN based models (green curve).We also showthat our approach compares favorably to recent transformerbased approach, our largest model Seg-L-Mask/16 is on-par with Swin-L and outperforms SETR-MLA. We observethat Seg/16 models perform best in terms of accuracy versuscompute time with Seg-B-Mask/16 offering a good trade-off. Seg-B-Mask/16 outperforms FCN based approacheswith similar inference speed, matches SETR-MLA whilebeing twice faster and requiring less parameters and out-performs Swin-B both in terms of inference speed and per-formance.",
+      "token_count": 290
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0028",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 28,
+      "section": "preamble",
+      "text": "Seg-B-Mask/16 outperforms FCN based approacheswith similar inference speed, matches SETR-MLA whilebeing twice faster and requiring less parameters and out-performs Swin-B both in terms of inference speed and per-formance. Seg/32 models learn coarser segmentation mapsas discussed in the previous section and enable fast infer-ence with 400 images per second for Seg-B-Mask/32, fourMethodBackboneIm/sec mIoU +MSOCR [60]HRNetV2-W4883-45.66ACNet [24]ResNet-101--45.90DNL [57]ResNet-101--45.97DRANet [22]ResNet-101--46.18CPNet [58]ResNet-101--46.27DeepLabv3+ [10]ResNet-1017645.47 46.35DeepLabv3+ [10]ResNeSt-1011546.47 47.27DeepLabv3+ [10]ResNeSt-200--48.36SETR-L MLA [67]ViT-L/163448.64 50.28Swin-L UperNet [35] Swin-L/163452.10 53.50Seg-B\u2020/16DeiT-B/167747.08 48.05Seg-B\u2020-Mask/16DeiT-B/167648.70 50.08Seg-L/16ViT-L/163350.71 52.25Seg-L-Mask/16ViT-L/163151.82 53.63times faster than ResNet-50 while providing similar perfor-mances.",
+      "token_count": 346
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0029",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 29,
+      "section": "preamble",
+      "text": "To compute the images per second, we use a V100GPU, \ufb01x the image resolution to 512 and for each modelwe maximize the batch size allowed by memory for a faircomparison.Dataset size. Vision Transformers highlighted the impor-tance of large datasets to attain good performance for thetask of image classi\ufb01cation.At the scale of a semanticsegmentation dataset, we analyze Seg-S/16 performance onADE20k dataset in Table 5 when trained with a dataset ofincreasing size. We observe an important drop in perfor-mance when the training set size is below 8k images. Thisshows that even during \ufb01ne-tuning transformers performsbest with a suf\ufb01cient amount of data.4.4. Comparison with state of the artIn this section, we compare the performance of Seg-menter with respect to the state-of-the-art methods onADE20K, Pascal Context and Cityscapes datasets.ADE20K.",
+      "token_count": 196
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0030",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 30,
+      "section": "preamble",
+      "text": "Comparison with state of the artIn this section, we compare the performance of Seg-menter with respect to the state-of-the-art methods onADE20K, Pascal Context and Cityscapes datasets.ADE20K. Seg-B\u2020/16 pre-trained on ImageNet-1k matchesthe state-of-the-art FCN method DeepLabv3+ ResNeSt-200 [63] as shown in Table 6.Adding our mask trans-former, Seg-B\u2020-Mask/16 improves by 2% and achievesa 50.08% mIoU, outperforming all FCN methods.Ourbest model, Seg-L-Mask/16 attains a state-of-the-art per-formance of 53.63%, outperforming by a margin of 5.27%mIoU DeepLabv3+ ResNeSt-200 and the transformer-based methods SETR [67] and Swin-L UperNet [35].Pascal Context Table 7 reports the performance on Pas-cal Context.Seg-B\u2020models are competitive with FCNmethods and the larger Seg-L/16 model already providesstate-of-the-art performance, outperforming SETR-L. Per-formances can be further enhanced with our mask trans-former, Seg-L-Mask/16, improving over the linear decoderby 2.5% and achieving a performance of 59.04% mIoU.",
+      "token_count": 289
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0031",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 31,
+      "section": "preamble",
+      "text": "Per-formances can be further enhanced with our mask trans-former, Seg-L-Mask/16, improving over the linear decoderby 2.5% and achieving a performance of 59.04% mIoU. Inparticular, we report an improvement of 2.8% over OCRCITYSCAPESADE20KSegmenterSegmenterSegmenterDeepLabv3+DeepLabv3+DeepLabv3+Figure 5: Qualitative comparison of Seg-L-Mask/16 performance with DeepLabV3+ ResNeSt-101.",
+      "token_count": 118
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0032",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 32,
+      "section": "preamble",
+      "text": "See Section C for addi-tional qualitative results.MethodBackbonemIoU (MS)MethodBackbonemIoU (MS)DeepLabv3+ [10]ResNet-10148.5DANet [23]ResNet-10152.6ANN [69]ResNet10152.8CPNet [58]ResNet-10153.9CFNet [64]ResNet-10154.0ACNet [24]ResNet-10154.1APCNet [26]ResNet10154.7DNL [57]HRNetV2-W4855.3DRANet [22]ResNet-10155.4OCR [60]HRNetV2-W4856.2PSANet [66]ResNet-10179.1DeepLabv3+ [10]Xception-7179.6ANN [69]ResNet-10179.9MDEQ [5]MDEQ80.3DeepLabv3+ [10]ResNeSt-10180.4DNL [57]ResNet-10180.5CCNet [31]ResNet-10181.3Panoptic-Deeplab [12] Xception-7181.5DeepLabv3+ [10]ResNeSt-20082.7SETR-L PUP [67]ViT-L/1682.2SETR-L MLA [67] ViT-L/1655.8Seg-B\u2020/16DeiT-B/1680.5Seg-B\u2020-Mask/16DeiT-B/1680.6Seg-L/16ViT-L/1680.7Seg-L-Mask/16ViT-L/1681.3Seg-B\u2020/16DeiT-B/1653.9Seg-B\u2020-Mask/16DeiT-B/1655.0Seg-L/16ViT-L/1656.5Seg-L-Mask/16ViT-L/1659.0recent Vision Transformer (ViT), but differs in that we relyon the encoding of all images patches.",
+      "token_count": 438
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0033",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 33,
+      "section": "preamble",
+      "text": "We observe that thetransformer captures the global context very well. Applyinga simple point-wise linear decoder to the patch encodingsalready achieves excellent results. Decoding with a masktransformer further improves the performance. We believethat our end-to-end encoder-decoder transformer is a \ufb01rststep towards a uni\ufb01ed approach for semantic segmentation,instance segmentation and panoptic segmentation.HRNetV2-W48 and 3.2% over SETR-L MLA.Cityscapes. Table 8 reports the performance of Segmenteron Cityscapes. We use a variant of mask transformer forSeg-L-Mask/16 with only one layer in the decoder as twolayers did not \ufb01t into memory due to the large input res-olution of 768\u00d7768. Both Seg-B and Seg-L methods arecompetitive with other state-of-the-art methods with Seg-L-Mask/16 achieving a mIoU of 81.3%.Qualitative results. Figure 5 shows a qualitative compar-ison of Segmenter and DeepLabv3+ with ResNeSt back-bone, for which models were provided by the MMSegmen-tation [13] library. We can observe that Deeplabv3+ tendsto generate sharper object boundaries while Segmenter pro-vides more consistent labels on large instances and handlespartial occlusions better.6.",
+      "token_count": 278
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0034",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 34,
+      "section": "preamble",
+      "text": "We can observe that Deeplabv3+ tendsto generate sharper object boundaries while Segmenter pro-vides more consistent labels on large instances and handlespartial occlusions better.6. AcknowledgementsWe thank Andreas Steiner for providing the ViT-Basemodel trained on 8 \u00d7 8 patches and Gauthier Izacard forthe helpful discussions. This work was partially supportedby the HPC resources from GENCI-IDRIS (Grant 2020-AD011011163R1), the Louis Vuitton ENS Chair on Arti-\ufb01cial Intelligence, and the French government under man-agement of Agence Nationale de la Recherche as part ofthe \u201dInvestissements d\u2019avenir\u201d program, reference ANR-19-P3IA-0001 (PRAIRIE 3IA Institute).5. ConclusionThis paper introduces a pure transformer approach forsemantic segmentation. The encoding part builds up on theReferences[17] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina[1] Md Amirul Islam, Mrigank Rochan, Neil D. B. Bruce, andToutanova. BERT: pre-training of deep bidirectional trans-formers for language understanding. In NAACL-HLT, 2019.6[18] Carl Doersch, Ankush Gupta, and Andrew Zisserman.Yang Wang. Gated feedback re\ufb01nement network for denseimage labeling.",
+      "token_count": 300
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0035",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 35,
+      "section": "preamble",
+      "text": "In NAACL-HLT, 2019.6[18] Carl Doersch, Ankush Gupta, and Andrew Zisserman.Yang Wang. Gated feedback re\ufb01nement network for denseimage labeling. In CVPR, 2017. 2[2] Anurag Arnab, Mostafa Dehghani, Georg Heigold, ChenCrossTransformers: spatially-aware few-shot transfer.InNeurIPS, 2020. 2[19] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov,Sun, Mario Lucic, and Cordelia Schmid. ViViT: A videovision transformer. In ICCV, 2021. 3[3] Lei Jimmy Ba, Jamie Ryan Kiros, and Geoffrey E. Hinton.Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner,Mostafa Dehghani, Matthias Minderer, Georg Heigold, Syl-vain Gelly, Jakob Uszkoreit, and Neil Houlsby. An image isworth 16x16 words: Transformers for image recognition atscale. In ICLR, 2021. 2, 4, 5, 6[20] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov,Layer normalization. arXiv preprint, 2016. 6[4] V.",
+      "token_count": 300
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0036",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 36,
+      "section": "preamble",
+      "text": "Badrinarayanan, A. Kendall, and R. Cipolla. SegNet: Adeep convolutional encoder-decoder architecture for imagesegmentation. TPAMI, 2017. 2[5] Shaojie Bai, Vladlen Koltun, and J. Zico Kolter. Multiscaledeep equilibrium models. In NeurIPS, 2020. 8[6] Gedas Bertasius, Heng Wang, and Lorenzo Torresani.Isspace-time attention all you need for video understanding?arXiv preprint, 2021. 3[7] Nicolas Carion, Francisco Massa, Gabriel Synnaeve, NicolasDirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner,Mostafa Dehghani, Matthias Minderer, Georg Heigold, Syl-vain Gelly, Jakob Uszkoreit, and Neil Houlsby. Vision trans-former models. https://console.cloud.google.com/storage/browser/vit_models, 2021. 5[21] C. Farabet, C. Couprie, L. Najman, and Y. LeCun. LearningUsunier, Alexander Kirillov, and Sergey Zagoruyko. End-to-end object detection with Transformers.",
+      "token_count": 269
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0037",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 37,
+      "section": "preamble",
+      "text": "Farabet, C. Couprie, L. Najman, and Y. LeCun. LearningUsunier, Alexander Kirillov, and Sergey Zagoruyko. End-to-end object detection with Transformers. In ECCV, 2020. 2,3, 4[8] Liang-Chieh Chen, George Papandreou, Iasonas Kokkinos,hierarchical features for scene labeling. TPAMI, 2013. 2[22] J. Fu, J. Liu, J. Jiang, Y. Li, Y. Bao, and H. Lu.Scenesegmentation with Dual Relation-Aware attention Network.TNNLS, 2020. 1, 2, 7, 8[23] Jun Fu, Jing Liu, Haijie Tian, Yong Li, Yongjun Bao, ZhiweiKevin Murphy, and Alan L. Yuille. DeepLab: Semantic im-age segmentation with deep convolutional nets, atrous con-volution, and fully connected CRFs. TPAMI, 2018. 2[9] Liang-Chieh Chen, George Papandreou, Florian Schroff, andFang, and Hanqing Lu. Dual Attention Network for scenesegmentation.",
+      "token_count": 260
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0038",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 38,
+      "section": "preamble",
+      "text": "TPAMI, 2018. 2[9] Liang-Chieh Chen, George Papandreou, Florian Schroff, andFang, and Hanqing Lu. Dual Attention Network for scenesegmentation. In CVPR, 2019. 1, 2, 8[24] Jun Fu, Jing Liu, Yuhang Wang, Yong Li, Yongjun Bao, Jin-Hartwig Adam. Rethinking atrous convolution for semanticimage segmentation. arXiv preprint, 2017. 2[10] Liang-Chieh Chen, Yukun Zhu, George Papandreou, Florianhui Tang, and Hanqing Lu. Adaptive Context Network forscene parsing. ICCV, 2019. 7, 8[25] Boris Hanin and David Rolnick. How to start training: TheSchroff, and Hartwig Adam. Encoder-decoder with atrousseparable convolution for semantic image segmentation. InECCV, 2018. 1, 2, 5, 7, 8[11] Mark Chen, Alec Radford, Rewon Child, Jeff Wu, Hee-effect of initialization and architecture. In NeurIPS, 2018. 5[26] Junjun He, Zhongying Deng, Lei Zhou, Yali Wang, and YuQiao. Adaptive Pyramid Context Network for semantic seg-mentation.",
+      "token_count": 292
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0039",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 39,
+      "section": "preamble",
+      "text": "In NeurIPS, 2018. 5[26] Junjun He, Zhongying Deng, Lei Zhou, Yali Wang, and YuQiao. Adaptive Pyramid Context Network for semantic seg-mentation. In CVPR, 2019. 8[27] Mohammad Hesam Hesamian, Wenjing Jia, Xiangjian He,woo Jun, Prafulla Dhariwal, David Luan, and Ilya Sutskever.Generative pretraining from pixels. PLMR, 2020. 2[12] Bowen Cheng, Maxwell D Collins, Yukun Zhu, Ting Liu,and Paul Kennedy. Deep learning techniques for medical im-age segmentation: Achievements and challenges. JDI, 2019.1[28] Zhang-Wei Hong, Chen Yu-Ming, Shih-Yang Su, Tzu-YunThomas S Huang, Hartwig Adam, and Liang-Chieh Chen.Panoptic-Deeplab: A simple, strong, and fast baseline forbottom-up panoptic segmentation.",
+      "token_count": 218
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0040",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 40,
+      "section": "preamble",
+      "text": "In CVPR, 2020. 8[13] MMSegmentationContributors.MMSegmentation:OpenMMLab semantic segmentation toolbox and bench-mark.https://github.com/open-mmlab/mmsegmentation, 2020. 5, 7, 8[14] Marius Cordts, Mohamed Omran, Sebastian Ramos, TimoShann, Yi-Hsiang Chang, Hsuan-Kung Yang, Brian Hsi-LinHo, Chih-Chieh Tu, Yueh-Chuan Chang, Tsu-Ching Hsiao,Hsin-Wei Hsiao, Sih-Pin Lai, and Chun-Yi Lee. Virtual-to-real: Learning to control in visual semantic segmentation.IJCAI, 2018. 1[29] Chia-Wei Hsieh, Chieh-Yun Chen, Chien-Lung Chou, Hong-Rehfeld,Markus Enzweiler,Rodrigo Benenson,UweFranke, Stefan Roth, and Bernt Schiele.The Cityscapesdataset for semantic urban scene understanding. In CVPR,2016. 2, 4[15] Ekin D. Cubuk, Barret Zoph, Jonathon Shlens, and Quoc V.Han Shuai, Jiaying Liu, and Wen-Huang Cheng. Fashionon:Semantic-guided image-based virtual try-on with detailedhuman and clothing information.",
+      "token_count": 298
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0041",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 41,
+      "section": "preamble",
+      "text": "Fashionon:Semantic-guided image-based virtual try-on with detailedhuman and clothing information. In ACM MM, 2019. 1[30] Gao Huang, Yu Sun, Zhuang Liu, Daniel Sedra, and Kil-Le. Randaugment: Practical automated data augmentationwith a reduced search space. In 2020 IEEE/CVF Confer-ence on Computer Vision and Pattern Recognition, CVPRWorkshops 2020, Seattle, WA, USA, June 14-19, 2020, pages3008\u20133017. IEEE, 2020. 4[16] Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li,ian Q. Weinberger. Deep networks with stochastic depth. InECCV, 2016. 4, 5[31] Zilong Huang, Xinggang Wang, Lichao Huang, ChangHuang, Yunchao Wei, and Wenyu Liu. CCNet: Criss-Crossattention for semantic segmentation. In ICCV, 2019. 1, 8[32] Sergey Ioffe and Christian Szegedy. Batch normalization:and Li Fei-Fei. Imagenet: A large-scale hierarchical imagedatabase. In CVPR, 2009. 2Accelerating deep network training by reducing internal co-variate shift.",
+      "token_count": 287
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0042",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 42,
+      "section": "preamble",
+      "text": "Batch normalization:and Li Fei-Fei. Imagenet: A large-scale hierarchical imagedatabase. In CVPR, 2009. 2Accelerating deep network training by reducing internal co-variate shift. In ICML, 2015. 6[33] Chen Liang-Chieh, George Papandreou, Iasonas Kokkinos,Polosukhin. Attention is all you need. In NeurIPS, 2017. 2,3[51] Huiyu Wang, Yukun Zhu, Hartwig Adam, Alan L. Yuille,kevin murphy, and Alan Yuille. Semantic image segmenta-tion with deep convolutional nets and fully connected CRFs.In ICLR, 2015. 2, 5[34] Guosheng Lin, Anton Milan, Chunhua Shen, and Ianand Liang-Chieh Chen. Max-deeplab: End-to-end panopticsegmentation with mask transformers. arXiv preprint, 2020.2[52] Huiyu Wang, Yukun Zhu, Hartwig Adam, Alan L. Yuille,Reid. Re\ufb01neNet: Multi-path re\ufb01nement networks for high-resolution semantic segmentation. In CVPR, 2017. 2[35] Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei,and Liang-Chieh Chen.",
+      "token_count": 300
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0043",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 43,
+      "section": "preamble",
+      "text": "In CVPR, 2017. 2[35] Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei,and Liang-Chieh Chen. MaX-DeepLab: End-to-end panop-tic segmentation with mask transformers.arXiv preprint,2020. 4[53] Huiyu Wang, Yukun Zhu, Bradley Green, Hartwig Adam,Zheng Zhang, Stephen Lin, and Baining Guo. Swin trans-former: Hierarchical vision transformer using shifted win-dows. arXiv preprint, 2021. 3, 5, 7[36] Jonathan Long, Evan Shelhamer, and Trevor Darrell. FullyAlan Yuille, and Liang-Chieh Chen. Axial-Deeplab: Stand-alone axial-attention for panoptic segmentation. In ECCV,2020. 2[54] Xiaolong Wang, Ross B. Girshick, Abhinav Gupta, andConvolutional Networks for semantic segmentation.InCVPR, 2015. 2[37] Shervin Minaee, Yuri Boykov, F. Porikli, Antonio J. Plaza,N. Kehtarnavaz, and Demetri Terzopoulos. Image segmenta-tion using deep learning: A survey.",
+      "token_count": 279
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0044",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 44,
+      "section": "preamble",
+      "text": "Porikli, Antonio J. Plaza,N. Kehtarnavaz, and Demetri Terzopoulos. Image segmenta-tion using deep learning: A survey. TPAMI, 2021. 1[38] Roozbeh Mottaghi, Xianjie Chen, Xiaobai Liu, Nam-GyuKaiming He. Non-local neural networks. In CVPR, 2018.2[55] Xinlong Wang, Rufeng Zhang, Tao Kong, Lei Li, and Chun-Cho, Seong-Whan Lee, Sanja Fidler, Raquel Urtasun, andAlan L. Yuille. The role of context for object detection andsemantic segmentation in the wild. In CVPR, 2014. 2, 4[39] F. Ning, D. Delhomme, Yann LeCun, F. Piano, L\u00b4eon Bottou,hua Shen. Solov2: Dynamic and fast instance segmentation.In NeurIPS, 2020. 4[56] RossWightman.Pytorchimagemod-els.https://github.com/rwightman/pytorch-image-models, 2020. 5[57] Minghao Yin, Zhuliang Yao, Yue Cao, Xiu Li, Zheng Zhang,and Paolo Emilio Barbano. Toward automatic phenotypingof developing embryos from videos.",
+      "token_count": 290
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0045",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 45,
+      "section": "preamble",
+      "text": "Toward automatic phenotypingof developing embryos from videos. TIP, 2005. 2[40] Pedro Pinheiro and Ronan Collobert. Recurrent Convolu-Stephen Lin, and Han Hu. Disentangled Non-local NeuralNetworks. In ECCV, 2020. 1, 2, 7, 8[58] Changqian Yu, Jingbo Wang, Changxin Gao, Gang Yu,tional Neural Networks for scene labeling. In ICML, 2014.2[41] Tobias Pohlen, Alexander Hermans, Markus Mathias, andChunhua Shen, and Nong Sang. Context Prior for scene seg-mentation. In CVPR, 2020. 1, 2, 7, 8[59] Fisher Yu and Vladlen Koltun. Multi-scale context aggrega-Bastian Leibe. Full-resolution residual networks for seman-tic segmentation in street scenes. In CVPR, 2017. 2[42] H. Robbins and S. Monro.A stochastic approximationmethod. Annals of Mathematical Statistics, 1951. 5[43] O. Ronneberger, P.Fischer, and T. Brox. U-Net: Convolu-tion by dilated convolutions.",
+      "token_count": 273
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0046",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 46,
+      "section": "preamble",
+      "text": "Annals of Mathematical Statistics, 1951. 5[43] O. Ronneberger, P.Fischer, and T. Brox. U-Net: Convolu-tion by dilated convolutions. In ICLR, 2016. 2[60] Yuhui Yuan, Xilin Chen, and Jingdong Wang.Object-Contextual Representations for semantic segmentation. InECCV, 2020. 1, 7, 8[61] Yuhui Yuan and Jingdong Wang. OCNet: Object Contexttional networks for biomedical image segmentation. In MIC-CAI, 2015. 2[44] Evan Shelhamer, Jonathan Long, and Trevor Darrell. FullyNetwork for scene parsing. arXiv preprint, 2018. 2[62] Hongyi Zhang, Moustapha Ciss\u00b4e, Yann N. Dauphin, andConvolutional Networks for semantic segmentation. TPAMI,2017. 1[45] M. Siam, S. Elkerdawy, M. Jagersand, and S. Yogamani.David Lopez-Paz. mixup: Beyond empirical risk minimiza-tion. In 6th International Conference on Learning Represen-tations, ICLR 2018, Vancouver, BC, Canada, April 30 - May3, 2018, Conference Track Proceedings.",
+      "token_count": 297
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0047",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 47,
+      "section": "preamble",
+      "text": "In 6th International Conference on Learning Represen-tations, ICLR 2018, Vancouver, BC, Canada, April 30 - May3, 2018, Conference Track Proceedings. OpenReview.net,2018. 4[63] Hang Zhang, Chongruo Wu, Zhongyue Zhang, Yi Zhu, ZhiDeep semantic segmentation for automated driving: Taxon-omy, roadmap and challenges. In ITSC, 2017. 1[46] Nitish Srivastava, Geoffrey E. Hinton, Alex Krizhevsky, IlyaSutskever, and Ruslan Salakhutdinov. Dropout: a simple wayto prevent neural networks from over\ufb01tting. JMLR, 2014. 4,5[47] Andreas Steiner, Alexander Kolesnikov, Xiaohua Zhai, RossZhang, Haibin Lin, Yue Sun, Tong He, Jonas Mueller, R.Manmatha, Mu Li, and Alexander J. Smola. Resnest: Split-attention networks. arXiv preprint, 2020. 7[64] H. Zhang, H. Zhang, C. Wang, and J. Xie.Co-occurrentfeatures in semantic segmentation.",
+      "token_count": 266
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0048",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 48,
+      "section": "preamble",
+      "text": "Zhang, H. Zhang, C. Wang, and J. Xie.Co-occurrentfeatures in semantic segmentation. In CVPR, 2019. 1, 8[65] Hengshuang Zhao, Jianping Shi, Xiaojuan Qi, XiaogangWightman, Jakob Uszkoreit, and Lucas Beyer. How to trainyour ViT? Data, Augmentation, and Regularization in VisionTransformers. arXiv preprint, 2021. 4, 5[48] Farhana Sultana, Abu Su\ufb01an, and Paramartha Dutta. Evolu-Wang, and Jiaya Jia. Pyramid Scene Parsing Network. InCVPR, 2017. 1, 2[66] Hengshuang Zhao, Yi Zhang, Shu Liu, Jianping Shi,tion of image segmentation using deep convolutional neuralnetwork: A survey. Knowledge-Based Systems, 2020. 1[49] Hugo Touvron, Matthieu Cord, Matthijs Douze, FranciscoChen Change Loy, Dahua Lin, and Jiaya Jia. PSANet: Point-wise Spatial Attention Network for scene parsing.",
+      "token_count": 250
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0049",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 49,
+      "section": "preamble",
+      "text": "PSANet: Point-wise Spatial Attention Network for scene parsing. In ECCV,September 2018. 1, 2, 8[67] Sixiao Zheng, Jiachen Lu, Hengshuang Zhao, Xiatian Zhu,Massa, Alexandre Sablayrolles, and Herv\u00b4e J\u00b4egou. TrainingData-Ef\ufb01cient image Transformers and distillation throughattention. arXiv preprint, 2020. 2, 4, 6[50] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszko-Zekun Luo, Yabiao Wang, Yanwei Fu, Jianfeng Feng, TaoXiang, Philip H.S. Torr, and Li Zhang. Rethinking semanticreit, Llion Jones, Aidan N Gomez, \u0141 ukasz Kaiser, and Illiasegmentation from a sequence-to-sequence perspective withTransformers. arXiv preprint, 2020. 3, 7, 8[68] Bolei Zhou, Hang Zhao, Xavier Puig, Tete Xiao, Sanja Fi-dler, Adela Barriuso, and Antonio Torralba. Semantic un-derstanding of scenes through the ADE20K dataset.",
+      "token_count": 272
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0050",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 50,
+      "section": "preamble",
+      "text": "Semantic un-derstanding of scenes through the ADE20K dataset. IJCV,2019. 2, 4[69] Zhen Zhu, Mengde Xu, Song Bai, Tengteng Huang, and Xi-ang Bai. Asymmetric non-local neural networks for semanticsegmentation. In ICCV, 2019. 8instances and focusing on local information on smaller in-stances.This adaptability is typically not possible withCNN which have a constant \ufb01eld-of-view, independentlyof the data. We also note there is progressive gathering ofinformation from bottom to top layers, as for example onthe cow instance, where the model \ufb01rst identi\ufb01es the cowthe patch belongs to, then identi\ufb01es other cow instances.We observe that attention maps of lower layers dependsstrongly on the selected patch while they tend to be moresimilar for higher layers.AppendixThis appendix presents additional results.We study theimpact of ImageNet pretraining on the performance anddemonstrate its importance in Section A.",
+      "token_count": 214
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0051",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 51,
+      "section": "preamble",
+      "text": "To gain more in-sight about our approach Segmenter, we analyze its atten-tion maps and the learned class embeddings in Section B.Finally, we give an additional qualitative comparison ofSegmenter to DeepLabv3+ on ADE20K, Cityscapes andPascal Context in Section C.Additionally, to illustrate the larger receptive \ufb01eld size ofSegmenter compared to CNNs, we reported the size of theattended area in Figure 7, where each dot shows the meanattention distance for one of the 12 attention heads at eachlayer. Already for the \ufb01rst layer, some heads attend to dis-tant patches which clearly lie outside the receptive \ufb01eld ofResNet/ResNeSt initial layers.A. ImageNet pre-trainingTo study the impact of ImageNet pre-training on Seg-menter, we compare our model pre-trained on ImageNetwith equivalent models trained from scratch.To trainfrom scratch, the weights of the model are initializedrandomly with a truncated normal distribution. We use abase learning rate of 10\u22123 and two training procedures.First, we follow the \ufb01ne-tuning procedure and use SGDoptimizer with \u201dpoly\u201d scheduler.Second, we follow amore standard procedure when training a transformer fromscratch where we use AdamW with a cosine schedulerand a linear warmup for 16K iterations correspondingto 10% of the total number of iterations.",
+      "token_count": 284
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0052",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 52,
+      "section": "preamble",
+      "text": "Table 9 reportsresults for Seg-S/16.We observe that when pre-trainedon ImageNet-21k using SGD, Seg-S/16 reaches 45.37%yielding a 32.9% improvement over the best randomlyinitialized model.To gain some understanding of the class embeddingslearned with the mask transformer, we project embeddingsinto 2D with a singular value decomposition.Figure 8shows that these projections group instances such as meansof transportation (bottom left), objects in a house (top) andoutdoor categories (middle right). It displays an implicitclustering of semantically related categories.C. Qualitative resultsWe present additional qualitative results including com-parison with DeepLabv3+ ResNeSt-101 and failure casesin Figures 9, 10 and 11.",
+      "token_count": 161
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0053",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 53,
+      "section": "preamble",
+      "text": "It displays an implicitclustering of semantically related categories.C. Qualitative resultsWe present additional qualitative results including com-parison with DeepLabv3+ ResNeSt-101 and failure casesin Figures 9, 10 and 11. We can see in Figure 9 that Seg-menter produces more coherent segmentation maps thanDeepLabv3+.This is the case for the wedding dress in(a) or the airplane signalmen\u2019s helmet in (b).In Figure10, we show how for some examples, different segmentswhich look very similar are confused both in DeepLabv3+and Segmenter.For example, the armchairs and couchsin (a), the cushions and pillows in (b) or the trees, \ufb02ow-ers and plants in (c) and (d).In Figure 11, we can seehow DeepLabv3+ handles better the boundaries betweendifferent people entities.Finally, both Segmenter andDeepLabv3+ have problems segmenting small instancessuch as lamp, people or \ufb02owers in Figure 12 (a) or the carsand signals in Figure 12 (b).MethodPre-trainingOptimizer mIoU (SS)Seg-S/16NoneAdamW4.42Seg-S/16NoneSGD12.51Seg-S/16 ImageNet-21kAdamW34.77Seg-S/16 ImageNet-21kSGD45.37B.",
+      "token_count": 299
+    },
+    {
+      "chunk_id": "2105.05633_chunk_0054",
+      "arxiv_id": "2105.05633",
+      "chunk_index": 54,
+      "section": "preamble",
+      "text": "Attention maps and class embeddingsTo better understand how our approach Segmenter pro-cesses images, we display attention maps of Seg-B/8 for 3images in Figure 6. We resize attention maps to the origi-nal image size. For each image, we analyze attention mapsof a patch on a small instance, for example lamp, cow orcar. We also analyze attention maps of a patch on a largeinstance, for example bed, grass and road. We observe thatthe attention map \ufb01eld-of-view adapts to the input imageand the instance size, gathering global information on largePatch Attention MapsInput ImageSegmentation MapLayer 1Layer 4Layer 8Layer 11Ground TruthDeepLabv3+SegmenterADE20KCITYSCAPES(a)(b)(c)(d)(e)(f)DeepLabv3+SegmenterGround Truth(a)(b)(c)(d)SegmenterDeepLabv3+Ground TruthADE20KCITYSCAPES(a)(b)SegmenterDeepLabv3+Ground TruthADE20KCITYSCAPES(a)(b)",
+      "token_count": 228
+    }
+  ]
+}

@@ -8,7 +8,6 @@ import time
 from dataclasses import dataclass
 
 from sentence_transformers import SentenceTransformer
-from sqlalchemy import text
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +64,7 @@ def search(
 
     if engine is None:
         from ingestion.db import engine
+    from sqlalchemy import text
 
     start = time.time()
     query_embedding = embed_query(query)
@@ -106,6 +106,10 @@ def search(
     """)
 
     with engine.connect() as conn:
+        try:
+            conn.execute(text("SET ivfflat.probes = 20"))
+        except Exception:
+            pass
         rows = conn.execute(sql, params).fetchall()
 
     elapsed_ms = int((time.time() - start) * 1000)
@@ -132,6 +136,7 @@ def log_query(query: str, results: list[SearchResult], latency_ms: int, engine=N
     """Write a query + its results to query_logs table."""
     if engine is None:
         from ingestion.db import engine
+    from sqlalchemy import text
 
     chunk_ids = [r.chunk_id for r in results]
     

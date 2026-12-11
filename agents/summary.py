@@ -78,7 +78,7 @@ def summary_agent(state: dict) -> dict:
             continue
 
         chunks_text = "\n\n".join(
-            f"[{j+1}] {c[:300]}"
+            f"[{j+1}] {c}"
             for j, c in enumerate(chunks[:3])
         )
 

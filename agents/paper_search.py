@@ -33,7 +33,7 @@ def paper_search_agent(state: dict) -> dict:
     retriever = HybridKAGRetriever()
 
     # Collect unique papers and their best chunks
-    paper_chunks = defaultdict(list)  # arxiv_id → list of chunks
+    paper_chunks = defaultdict(dict)   # arxiv_id → {chunk_id: chunk_dict}
     paper_meta = {}                    # arxiv_id → metadata
 
     for i, query in enumerate(sub_queries):
@@ -46,14 +46,17 @@ def paper_search_agent(state: dict) -> dict:
 
             for chunk in ranked:
                 arxiv_id = chunk.arxiv_id
-                paper_chunks[arxiv_id].append({
-                    "chunk_id":      chunk.chunk_id,
-                    "arxiv_id":      arxiv_id,
-                    "text":          chunk.text,
-                    "section":       chunk.section,
-                    "rerank_score":  chunk.rerank_score,
-                    "query":         query,
-                })
+                cid = chunk.chunk_id
+                existing = paper_chunks[arxiv_id].get(cid)
+                if existing is None or chunk.rerank_score > existing["rerank_score"]:
+                    paper_chunks[arxiv_id][cid] = {
+                        "chunk_id":      cid,
+                        "arxiv_id":      arxiv_id,
+                        "text":          chunk.text,
+                        "section":       chunk.section,
+                        "rerank_score":  chunk.rerank_score,
+                        "query":         query,
+                    }
                 if arxiv_id not in paper_meta:
                     paper_meta[arxiv_id] = {
                         "arxiv_id": arxiv_id,
@@ -76,12 +79,11 @@ def paper_search_agent(state: dict) -> dict:
     # Sort papers by year
     retrieved_papers.sort(key=lambda p: p.get("year", 0))
 
-    # Flatten chunks — best chunks per paper (top 3)
+    # Flatten chunks — best unique chunks per paper (top 3)
     retrieved_chunks = []
-    for arxiv_id, chunks in paper_chunks.items():
-        # Sort by rerank score, take top 3
+    for arxiv_id, chunks_dict in paper_chunks.items():
         top_chunks = sorted(
-            chunks,
+            chunks_dict.values(),
             key=lambda c: c["rerank_score"],
             reverse=True
         )[:3]

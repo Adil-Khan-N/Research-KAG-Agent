@@ -1,0 +1,467 @@
+{
+  "arxiv_id": "2111.09886",
+  "title": "SimMIM: A Simple Framework for Masked Image Modeling",
+  "authors": [
+    "Zhenda Xie",
+    "Zheng Zhang",
+    "Yue Cao",
+    "Yutong Lin",
+    "Jianmin Bao",
+    "Zhuliang Yao",
+    "Qi Dai",
+    "Han Hu"
+  ],
+  "year": 2021,
+  "abstract": "This paper presents SimMIM, a simple framework for masked image modeling. We simplify recently proposed related approaches without special designs such as block-wise masking and tokenization via discrete VAE or clustering. To study what let the masked image modeling task learn good representations, we systematically study the major components in our framework, and find that simple designs of each component have revealed very strong representation learning performance: 1) random masking of the input image with a moderately large masked patch size (e.g., 32) makes a strong pre-text task; 2) predicting raw pixels of RGB values by direct regression performs no worse than the patch classification approaches with complex designs; 3) the prediction head can be as light as a linear layer, with no worse performance than heavier ones. Using ViT-B, our approach achieves 83.8% top-1 fine-tuning accuracy on ImageNet-1K by pre-training also on this dataset, surpassing previous best approach by +0.6%. When applied on a larger model of about 650 million parameters, SwinV2-H, it achieves 87.1% top-1 accuracy on ImageNet-1K using only ImageNet-1K data. We also leverage this approach to facilitate the training of a 3B model (SwinV2-G), that by $40\\times$ less data than that in previous practice, we achieve the state-of-the-art on four representative vision benchmarks. The code and models will be publicly available at https://github.com/microsoft/SimMIM.",
+  "categories": [
+    "cs.CV"
+  ],
+  "pdf_url": "https://arxiv.org/pdf/2111.09886v2",
+  "page_count": 13,
+  "sections_found": [
+    "preamble"
+  ],
+  "total_chunks": 55,
+  "chunks": [
+    {
+      "chunk_id": "2111.09886_chunk_0000",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 0,
+      "section": "preamble",
+      "text": "SimMIM: a Simple Framework for Masked Image ModelingZhenda Xie1*Zheng Zhang2*Yue Cao2*Yutong Lin3Jianmin Bao2Zhuliang Yao1Qi Dai2Han Hu2*1Tsinghua University2Microsoft Research Asia3Xi\u2019an Jiaotong University{t-zhxie,zhez,yuecao,t-yutonglin,jianmin.bao,t-zhuyao,qid,hanhu}@microsoft.comAbstractThis paper presents SimMIM, a simple framework formasked image modeling. We have simplified recently pro-posed relevant approaches, without the need for specialdesigns, such as block-wise masking and tokenization viadiscrete VAE or clustering. To investigate what makes amasked image modeling task learn good representations, wesystematically study the major components in our frame-work, and find that the simple designs of each componenthave revealed very strong representation learning perfor-mance: 1) random masking of the input image with a mod-erately large masked patch size (e.g., 32) makes a pow-erful pre-text task; 2) predicting RGB values of raw pix-els by direct regression performs no worse than the patchclassification approaches with complex designs; 3) the pre-diction head can be as light as a linear layer, with noworse performance than heavier ones.",
+      "token_count": 288
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0001",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 1,
+      "section": "preamble",
+      "text": "Using ViT-B, ourapproach achieves 83.8% top-1 fine-tuning accuracy onImageNet-1K by pre-training also on this dataset, surpass-ing previous best approach by +0.6%. When applied to alarger model with about 650 million parameters, SwinV2-H, it achieves 87.1% top-1 accuracy on ImageNet-1K usingonly ImageNet-1K data. We also leverage this approach toaddress the data-hungry issue faced by large-scale modeltraining, that a 3B model (SwinV2-G) is successfully trainedto achieve state-of-the-art accuracy on four representativevision benchmarks using 40\u00d7 less labelled data than thatin previous practice (JFT-3B). The code is available athttps://github.com/microsoft/SimMIM.losophy, self-supervised learning approaches built on themasked language modeling tasks have largely repainted thefield [2,12,32], i.e., learning very large-scale language mod-els by using huge amounts of unlabeled data has been shownto generalize well to a broad range of NLP applications.In computer vision, although there are pioneers leverag-ing this philosophy for self-supervised representation learn-ing [13, 60, 61], in previous years, this line of work wasalmost buried by the contrastive learning approaches [8,21,51].",
+      "token_count": 292
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0002",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 2,
+      "section": "preamble",
+      "text": "The different difficulties of applying this task to thelanguage and visual domains can be explained by the dif-ferences between two modalities. One of the differences isthat images exhibit stronger locality: pixels that are close toeach other tend to be highly correlated [27], so the task canbe done by duplicating close pixels rather than by seman-tic reasoning. Another difference is that visual signals areraw and low-level, while text tokens are human-generatedhigh-level concepts. This raises a question of whether theprediction of low-level signals is useful for high-level vi-sual recognition tasks. A third difference is that the visualsignal is continuous, and the text token is discrete. It is un-known how classification-based masked language modelingapproaches can be adapted to handle continuous visual sig-nals well.1. Introduction\u201cWhat I cannot create, I do not understand.\u201d\u2014 Richard Feynman\u201cMasked signal modeling\u201d is one such task that learnsto create: masking a portion of input signals and trying topredict these masked signals. In NLP, following this phi-Until recently, there have been trials that attempt tobridge modality gaps and resolve the obstacles, by introduc-*Equal.",
+      "token_count": 240
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0003",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 3,
+      "section": "preamble",
+      "text": "In NLP, following this phi-Until recently, there have been trials that attempt tobridge modality gaps and resolve the obstacles, by introduc-*Equal. Zhenda, Yutong, Zhuliang are long-term interns at MSRA.ing several special designs, for example, by converting con-tinuous signals into color clusters [7], by patch tokenizationusing an additional network [1], or by a block-wise maskingstrategy to break short-range connections [1], etc. Throughthese special designs, the learned representations proved tobe well transferable to several visual recognition tasks.achieves 87.1% top-1 accuracy on ImageNet-1K classifi-cation, which is the highest number among methods thatuse ImageNet-1K data only.",
+      "token_count": 159
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0004",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 4,
+      "section": "preamble",
+      "text": "This result encourages the useof self-supervised learning to address the increasing data-hungry problem caused by quickly rising model capacity.In fact, with the help of SimMIM, we successfully traineda SwinV2-G model with 3 billion parameters [33] using\u223c40\u00d7 smaller data than that of Google\u2019s JFT-3B dataset,and set new records on several representative benchmarks:84.0% top-1 accuracy on ImageNet-V2 classification [42],63.1/54.4 box/mask mAP on COCO object detection [6,31],59.9 mIoU on ADE20K semantic segmentation [52, 63],and 86.8% top-1 accuracy on Kinetics-400 action recogni-tion [28,35].In contrast to requiring special complex designs, in thispaper, we present a simple framework which aligns wellwith the nature of visual signals, as shown in Figure 1, andis able to learn similar or even better representations thanpreviously more complex approaches: random masking ofinput image patches, using a linear layer to regress the rawpixel values of the masked area with an \u21131 loss.",
+      "token_count": 244
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0005",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 5,
+      "section": "preamble",
+      "text": "The keydesigns and insights behind this simple framework include:While in recent years we have witnessed an increasingoverlap between NLP and computer vision in both basicmodeling and learning algorithms, as well as in multi-modalapplications, which aligns well with how human brainsachieve general intelligence capabilities, we hope that ourdemonstration of \u201cmasked signal modeling\u201d in computer vi-sion can drive this trend a bit further and encourage deeperinteraction of different AI fields.\u2022 Random masking is applied on image patches, whichis simple and convenient for vision Transformers. Formasked pixels, either larger patch size or higher mask-ing ratio can result in a smaller chance of finding vis-ible pixels that are close. For a large masking patchsize of 32, the approach can achieve competitive per-formance in a wide range of masking ratios (10%-70%). For a small mask patch size of 8, the mask-ing ratio needs to be as high as 80% to perform well.Note that the preferred masking ratios are very differ-ent from that in the language domain, where a smallmasking ratio of 0.15 is adopted as default. We hypoth-esize that different degrees of information redundancyin two modalities may lead to the different behaviors.2.",
+      "token_count": 253
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0006",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 6,
+      "section": "preamble",
+      "text": "We hypoth-esize that different degrees of information redundancyin two modalities may lead to the different behaviors.2. Related WorkMasked language modeling (MLM)Masked languagemodeling [12,32] and its auto-regressive variants [2] are thedominant self-supervised learning approaches in the field ofnatural language processing (NLP). Given visible tokens ina sentence or a sentence pair / triplet, the approaches learnrepresentations by predicting invisible tokens of the input.This line of approaches has repainted the field since about3 years ago [12], that it enables the learning of very largelanguage models and generalizes well on broad languageunderstanding and generation tasks by leveraging huge data.\u2022 A raw pixel regression task is used. The regressiontask aligns well with the continuous nature of visualsignals, which possesses ordering property. This sim-ple task performs no worse than the classification ap-proaches with classes specially defined by tokeniza-tion, clustering, or discretization.\u2022 An extremely lightweight prediction head (e.g., a lin-ear layer) is adopted, which achieves similarly orslightly better transferring performance than that ofheavier prediction heads (e.g., an inverse Swin-B). Theuse of an extremely lightweight prediction head bringsa remarkable speedup in pre-training. In addition, wenote that a broad range of target resolutions (e.g., 122-962) perform competitive with the highest 1922.",
+      "token_count": 291
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0007",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 7,
+      "section": "preamble",
+      "text": "Theuse of an extremely lightweight prediction head bringsa remarkable speedup in pre-training. In addition, wenote that a broad range of target resolutions (e.g., 122-962) perform competitive with the highest 1922. Whileheavier heads or higher resolutions generally resultin greater generation capability, this greater capabilitydoes not necessarily benefit down-stream fine-tuningtasks.Masked image modeling (MIM)Masked image model-ing [7, 13, 23, 38, 47] progressed in parallel with the MLMtask in NLP but located in a non-mainstream position fora long time. The context encoder approach [38] is a pio-neer work in this direction, which masks a rectangle areaof the original images, and predicts the missing pixels.CPC [23,47] predicts patches via a verification task in eachbatch with a contrastive predictive coding loss. Recently,iGPT [7], ViT [15] and BEiT [1] recall this learning ap-proach on the modern vision Transformers, and show strongpotential in representation learning by introducing specialdesigns on some components, such as clustering on pix-els [7], prediction of mean color [15], and tokenizationvia an additional dVAE network with a block-wise mask-ing strategy [1].",
+      "token_count": 264
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0008",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 8,
+      "section": "preamble",
+      "text": "In contrary to these complex designs, wepresent an extremely simple framework, SimMIM, whichshows similar or even slightly better effectiveness.Though simple, the proposed SimMIM approach is veryeffective for representation learning.Using ViT-B, itachieves 83.8% top-1 fine-tuning accuracy on ImageNet-1K, surpassing previous best approach ( [1]) by +0.6%.SimMIM has also shown to be scalable to larger mod-els: with a SwinV2-H model (658M parameters) [33], itReconstruction based methodsare also related to ourapproach, particularly the auto-encoder approaches [24,30,37,41, 49,50]. Similar as in our approach, they adopt a re-construction task to recover the original signals. However,they are based on a different philosophy of visible signalreconstruction, other than the creation or prediction of in-visible signals as in our approach. They thus progress in avery different path, by studying how to effectively regular-ize the task learning by proper regularization or architecturebottlenecks.image signals and predicts the original signals at maskedarea. The framework consists of 4 major components:1) Masking strategy. Given an input image, this compo-nent designs how to select the area to mask, and how toimplement masking of selected area. The transformedimage after masking will be used as the input.2) Encoder architecture.",
+      "token_count": 298
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0009",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 9,
+      "section": "preamble",
+      "text": "Given an input image, this compo-nent designs how to select the area to mask, and how toimplement masking of selected area. The transformedimage after masking will be used as the input.2) Encoder architecture. It extracts a latent feature rep-resentation for the masked image, which is then usedto predict the original signals at the masked area. Thelearnt encoder is expected to be transferable to vari-ous vision tasks. In this paper, we mainly considertwo typical vision Transformer architectures: a vanillaViT [15] and Swin Transformer [34].3) Prediction head. The prediction head will be appliedon the latent feature representation to produce oneform of the original signals at the masked area.4) Prediction target. This component defines the form oforiginal signals to predict. It can be either the raw pixelvalues or a transformation of the raw pixels. This com-ponent also defines the loss type, with typical optionsincluding the cross-entropy classification loss and the\u21131 or \u21132 regression losses.In the following subsections, we will present typical op-tions of each component. These options are then systemat-ically studied. By combining simple designs of each com-ponent, we have been able to achieve strong representationlearning performance.Image inpainting methodsBeyond representation learn-ing, masked image modeling is a classical computer vi-sion problem, named image inpainting.",
+      "token_count": 282
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0010",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 10,
+      "section": "preamble",
+      "text": "By combining simple designs of each com-ponent, we have been able to achieve strong representationlearning performance.Image inpainting methodsBeyond representation learn-ing, masked image modeling is a classical computer vi-sion problem, named image inpainting. This problem hasbeen extensively studied in computer vision for a longtime [39,55,56], aiming for improving the inpainting qual-ity and without connecting to self-supervised representationlearning. While we advocate image inpainting as a strongself-supervised pre-text task, we also find stronger inpaint-ing capability does not necessarily leads to stronger fine-tuning performance on down-stream tasks.Compressed sensingThe approach in this paper is alsorelated to compressed sensing [14], which affirms mostof the data we acquire including image signals can bethrown away with almost no perceptual loss. Such claimis also partly supported by recent works of sparse infer-ence [20] that the recognition accuracy has very little dropafter throwing a large portion of image features [25,43,54].The observation in this paper goes further for the input sig-nals, that with an extremely small portion of randomly se-lected input image patches as input, i.e., 10%, the inpaintingtask can still be learnt to produce good visual representa-tions.3.2.",
+      "token_count": 261
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0011",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 11,
+      "section": "preamble",
+      "text": "Masking StrategyFor input transformation of masked area, we follow theNLP community [12, 32] and BEiT [1] to use a learnablemask token vector to replace each masked patch. The tokenvector dimension is set the same as that of the other visiblepatch representation after patch embedding. For maskingarea selection, we study the following masking strategies(illustrated in Figure 2):Other self-supervised learning approachesDuring thelast two decades, there have been numerous pretext tasks tolearn visual representation in a self-supervised way: gray-scale image colorization [60], jigsaw puzzle solving [36],split-brain auto-encoding [61], rotation prediction [18],learning to cluster [4]. Though very different from maskedimage modeling, some of them interestingly also follow aphilosophy of predicting the invisible parts of signals, e.g.,[60,61] use one or two color channels as input to predict val-ues of other channels. Another large portion of works lie inthe contrastive learning approaches [3,8,16,19,21,51,53],which are the previous mainstream. We hope our work canencourage the study of masked language modeling as a pre-text task for self-supervised visual representation learning.Patch-aligned random maskingWe first present apatch-aligned random masking strategy.",
+      "token_count": 270
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0012",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 12,
+      "section": "preamble",
+      "text": "We hope our work canencourage the study of masked language modeling as a pre-text task for self-supervised visual representation learning.Patch-aligned random maskingWe first present apatch-aligned random masking strategy. Image patches arethe basic processing units of vision Transformers, and itis convenient to operate the masking on patch-level that apatch is either fully visible or fully masked. For Swin Trans-former, we consider equivalent patch sizes of different res-olution stages, 4\u00d74\u223c32\u00d732, and adopt 32\u00d732 by defaultwhich is the patch size of the last stage. For ViT, we adopt32\u00d732 as the default masked patch size.Other masking strategiesWe also try other maskingstrategies in previous works: 1) [38] introduces a centralregion masking strategy. We relax it to be randomly mov-able on the image. 2) [1] introduces a complex block-wisemasking strategy. We try this mask strategy on two maskedpatch sizes of 16 \u00d7 16 and 32 \u00d7 32.3. Approach3.1. A Masked Image Modeling FrameworkOur approach SimMIM learns representation throughmasked image modeling, which masks a portion of input3.3. Prediction Headan additional clustering step to generate the 9-bit colorpalette.",
+      "token_count": 264
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0013",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 13,
+      "section": "preamble",
+      "text": "Approach3.1. A Masked Image Modeling FrameworkOur approach SimMIM learns representation throughmasked image modeling, which masks a portion of input3.3. Prediction Headan additional clustering step to generate the 9-bit colorpalette. In our experiments, we use the 512 cluster cen-ters learnt in iGPT.The prediction head can be of arbitrary form and capac-ity, as long as its input conforms with the encoder outputand its output accomplishes the prediction target.Someearly works follow auto-encoders to employ a heavy pre-diction head (decoder) [38]. In this paper, we show that theprediction head can be made extremely lightweight, as lightas a linear layer. We also try heavier heads such as a 2-layerMLP, an inverse Swin-T, and an inverse Swin-B.\u2022 Vision tokenization.In BEiT [1], a discrete VAE(dVAE) network [40] is employed to transform imagepatches to dVAE tokens. The token identity is used asthe classification target. In this approach, an additionaldVAE network needs to be pre-trained.\u2022 Channel-wise bin color discretization. The R, G, Bchannels are separately classified, with each channeldiscretized into equal bins, e.g., 8 and 256 bins used inthe experiments.3.4. Prediction TargetsRaw pixel value regressionThe pixel values are contin-uous in the color space.",
+      "token_count": 295
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0014",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 14,
+      "section": "preamble",
+      "text": "Prediction TargetsRaw pixel value regressionThe pixel values are contin-uous in the color space. A straight-forward option is to pre-dict raw pixels of the masked area by regression. In general,vision architectures usually produce feature maps of down-sampled resolution, e.g., 16\u00d7 in ViT and 32\u00d7 for most otherarchitectures. To predict all pixel values at a full resolu-tion of input images, we map each feature vector in featuremap back to the original resolution, and let this vector takecharge of the prediction of corresponding raw pixels.3.5. Evaluation protocolsWe follow [1] to mainly evaluate the quality of learntrepresentations by fine-tuning on ImageNet-1K image clas-sification, which is a more usable scenario in practice.We will mainly account for this metric in our ablations.In the system-level comparison, we also follow previousworks [1, 3, 7, 8, 19, 21] to report the performance on pre-vious dominant metric of linear probing.",
+      "token_count": 212
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0015",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 15,
+      "section": "preamble",
+      "text": "Nevertheless, wewill not account on this linear probing metric, as our maingoal is to learn representations which can well complementthe following down-stream tasks.For example, on the 32\u00d7 down-sampled feature mapsproduced by a Swin Transformer encoder, we apply a 1 \u00d7 1convolution (linear) layer with output dimension of 3072 =32\u00d732\u00d73 to stand for the RGB values of 32\u00d732 pixels. Wealso consider lower resolution targets by downsampling theoriginal images by {32\u00d7, 16\u00d7, 8\u00d7, 4\u00d7, 2\u00d7}, respectively.4. ExperimentsAn \u21131-loss is employed on the masked pixels:4.1. Ablation StudyL = \\frac {1}{\\Omega (\\mathbf {x}_M)}\\|\\mathbf {y}_M - \\mathbf {x}_M\\|_1, (1)4.1.1Settingswhere x, y \u2208R3HW \u00d71 are the input RGB values and thepredicted values, respectively; M denotes the set of maskedpixels; \u2126(\u00b7) is the number of elements.",
+      "token_count": 240
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0016",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 16,
+      "section": "preamble",
+      "text": "We also consider \u21132and smooth-\u21131 loss in experiments which perform similarlywell, and \u21131 loss is adopted by default.We adopt Swin-B [34] as the default backbone in our abla-tion study, which facilitates us to evaluate the learnt repre-sentations also on downstream tasks such as object detec-tion and semantic segmentation (see Appendix). To reduceexperimental overhead, we use a default input image size of1922 and adapt the window size as 6 to accommodate thechanged input image size. The ImageNet-1K image classi-fication dataset is used for both pre-training and fine-tuning.Other prediction targetsPrevious approaches mostlyconvert the masked signals to clusters or classes, and thenperform a classification task for masked image prediction.In self-supervised pre-training, we employ an AdamWoptimizer [29] with a cosine learning rate scheduler, andtrain for 100 epochs. The training hyper-parameters are:the batch size as 2048, base learning rate as 8e-4, weightdecay as 0.05, \u03b21 = 0.9, \u03b22 = 0.999, warm-up for 10\u2022 Color clustering. In iGPT [7], the RGB values aregrouped into 512 clusters by k-means using a largeamount of natural images. Each pixel is then assignedto the closest cluster center.",
+      "token_count": 285
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0017",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 17,
+      "section": "preamble",
+      "text": "In iGPT [7], the RGB values aregrouped into 512 clusters by k-means using a largeamount of natural images. Each pixel is then assignedto the closest cluster center. This approach requiresMaskMaskedMaskTop-1Typepatch sizeratioacc (%)320.11 (2\u00d72)82.6320.25 (3\u00d73)82.5320.44 (4\u00d74)82.5square16/320.482.7/82.716/320.682.6/82.616/320.882.4/82.5block-wise4/8/16/320.481.9/82.0/82.4/82.94/8/16/320.682.0/82.1/82.7/82.84/8/16/320.882.1/82.4/82.8/82.4640.182.6640.282.6random320.182.7320.282.8320.382.8320.482.9320.583.0320.682.8320.782.7320.882.4320.982.4Head#paramsTraining costsTop-1 acc (%)Linear89.9M1\u00d782.82-layer MLP90.9M1.2\u00d782.8inverse Swin-T115.2M1.7\u00d782.4inverse Swin-B174.8M2.3\u00d782.5randomhigher than the best of other more specially designed strate-gies such as the block-wise masking as in [1].In addition, when a large masked patch size of 32 isadopted, this simple strategy performs stably well on abroad range of masking ratios (10%-70%).",
+      "token_count": 369
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0018",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 18,
+      "section": "preamble",
+      "text": "We hypothe-size that the centering pixel of a large masked patch may bedistant enough to visible pixels. Thus it enforces the net-work to learn relatively long-range connections, even whena low masking ratio is used (e.g., 10%) or all patches aroundare not masked. Another way to increase the prediction dis-tance is to use larger masking ratio, which also shows tobenefit the fine-tuning performance of relatively small patchsizes. By increasing the masking ratio from 0.4 to 0.8 at apatch size of 4, 8 and 16, the accuracy is smoothly improvedby +0.2% (from 81.9% to 82.1%), +0.4% (from 82.0% to82.4%), and +0.4% (from 82.4% to 82.8%), respectively.Nevertheless, the overall accuracy at these smaller patchesis not as high as that at a larger patch size of 32. Furtherincreasing the patch size to 64 is observed with degradedaccuracy, probably due to the too large prediction distance.epochs.",
+      "token_count": 233
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0019",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 19,
+      "section": "preamble",
+      "text": "Furtherincreasing the patch size to 64 is observed with degradedaccuracy, probably due to the too large prediction distance.epochs. A light data augmentation strategy is used: randomresize cropping with scale range of [0.67, 1] and a aspect ra-tio range of [3/4, 4/3], followed by a random flipping and acolor normalization steps.The default options for the components of SimMIM are:a random masking strategy with a patch size of 32\u00d732 anda mask ratio of 0.6; a linear prediction head with a targetimage size of 1922; an \u21131 loss for masked pixel prediction.Our ablation is conducted by varying one option and keep-ing other settings the same as that of the default.In fine-tuning, we also employ an AdamW optimizer,100-epoch training, and a cosine learning rate schedulerwith 10-epoch warm-up. The fine-tunig hyper-parametersare: the batch size as 2048, a base learning rate of 5e-3, aweight decay of 0.05, \u03b21 = 0.9, \u03b22 = 0.999, a stochasticdepth [26] ratio of 0.1, and a layer-wise learning rate decayof 0.9.",
+      "token_count": 266
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0020",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 20,
+      "section": "preamble",
+      "text": "We follow the same data augmentation used in [1],including RandAug [10], Mixup [59], Cutmix [57], labelsmoothing [45], and random erasing [62].The above observations and analyses can also be wellreflected by a newly proposed AvgDist metric, which mea-sures the averaged Euclidean distance of masked pixels tothe nearest visible ones. The AvgDist of different mask-ing strategies w.r.t. varying masking ratios are shown inFigure 3(a). From this figure, we observe that the AvgDistof all masking strategies is smoothly increased with grow-ing masking ratios. For random masking strategy, when themasked patch size is low, e.g., 4 or 8, the AvgDist is rela-tively low and grows slowly with increasing masking ratios.On the other hand, when the patch size is large, e.g., 64,very small masking ratio (e.g. 10%) still makes relativelylarge AvgDist. The square and block-wise methods produce4.1.2Masking StrategyWe first study how different masking strategies affect theeffectiveness of representation learning.",
+      "token_count": 229
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0021",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 21,
+      "section": "preamble",
+      "text": "The square and block-wise methods produce4.1.2Masking StrategyWe first study how different masking strategies affect theeffectiveness of representation learning. The fine-tuning ac-curacy of different approaches under multiple masking ra-tios are summarized in Table 1.We first notice that the best accuracy of our simplerandom masking strategy reaches 83.0%, which is +0.3%similarly high AvgDist values as of patch size 64.Image size(ratio of inputs)(1/1)Top-1 acc (%)82.382.782.882.782.882.8(1/32)(1/16)(1/8)(1/4)(1/2)Scope to predictTop-1 acc (%)masked area82.8full image81.7In our experiments, we adopt a masking ratio of 0.6 onpatch size of 32 by default, due to its stable performance.Also note that the masking strategies and ratios in the lan-guage domain are very different from what explored in ourwork, which usually adopts a small masking ratio of 15%.We hypothesize that different degrees of information redun-dancy by two modalities may lead to the different behaviors.perform equally well. The transferring performance dropsonly at a low resolution of 62, probably because this optionthrows too much information away. These results imply theinformation granularity required by the down-stream imageclassification task.",
+      "token_count": 288
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0022",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 22,
+      "section": "preamble",
+      "text": "The transferring performance dropsonly at a low resolution of 62, probably because this optionthrows too much information away. These results imply theinformation granularity required by the down-stream imageclassification task. The effects to other more fine-graineddown-stream tasks such as object detection or semantic seg-mentation will be explored in our future study.Note that we adopt a default target resolution of 1922 inour experiments, due to the equally best transferring accu-racy and the negligible computation overhead.4.1.3Prediction Head4.1.5Prediction Target\u2022 The three losses of \u21131, smooth-\u21131, and \u21132 perform sim-ilarly well;\u2022 Carefully defined classes by color clustering [7] or to-kenization [1] perform slightly worse than ours;\u2022 A simple color discretization approach by channel-wise equal-sized bins (proposed as an alternative op-tion) performs competitive to \u21131 loss, but it requires acareful tuning of the bin number (e.g., 8-bin).It reveals that it is not necessary to align the target ofmasked image modeling to be the same classification basedas masked language modeling.",
+      "token_count": 239
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0023",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 23,
+      "section": "preamble",
+      "text": "It is good to align the ap-proach to the own nature of visual signals.Also note that in previous contrastive learning ap-proaches [8,19,21], it is a common practice to use a multi-layer MLP head in the pre-text tasks, instead of a linearlayer, which makes the latent feature produced by the en-coder moderately distant to the pre-text target, and showsbeneficial for the linear probing evaluation metric. In ourwork, we show that a single linear layer head in our ap-proach, under a fine-tuning metric, has shown competi-tive or even the optimal transferring performance. It in-dicates that if our aim is to learn good features for fine-tuning, the important exploration on head designing in con-trastive learning approaches may not be necessary for thatof masked image modeling.Prediction or reconstruction?While both auto-encodersand masked image modeling approaches learn a network byrecovering the original signals, they are built on differentphilosophies of visible signal reconstruction and predictionof invisible signals. In our framework, we can instantiate areconstruction task by also regress the raw pixel values ofvisible patches in the input.4.1.4Prediction ResolutionLossPred.",
+      "token_count": 247
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0024",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 24,
+      "section": "preamble",
+      "text": "In our framework, we can instantiate areconstruction task by also regress the raw pixel values ofvisible patches in the input.4.1.4Prediction ResolutionLossPred. ResolutionTop-1 acc (%)Methods Pre-train Fine-tune Backbone Top-1 acc (%) ParamClassification8-bin192282.78-bin48282.7256-bin1922N/A256-bin48282.3iGPT cluster1922N/AiGPT cluster48282.4BEiT-82.7Sup.19222242Swin-B83.388MSup.19222242Swin-L83.5197MSup.19222242SwinV2-H83.3658MOurs19222242Swin-B84.088MOurs19222242Swin-L85.4197MOurs19222242SwinV2-H85.7658MOurs19225122SwinV2-H87.1658MOurs19226402SwinV2-G90.23.0BRegression\u21132192282.7smooth-\u21131192282.7\u21131192282.8\u2113148282.7\u211316282.3training efficiency than others thanks to its simplicity, thatit is 2.0\u00d7, 1.8\u00d7, \u223c4.0\u00d7, and 1.5\u00d7 more efficient than thatof DINO [5], MoCo v3 [9], ViT [15], and BEiT [1] (notcounting the time for dVAE pre-training), respectively.MethodsInput Fine-tuningLinear eval Pre-trainingSize Top-1 acc (%)Top-1 acc (%)costsSup. baseline [46] 224281.8--DINO [5]224282.878.22.0\u00d7MoCo v3 [9]224283.276.71.8\u00d7ViT [15]384279.9-\u223c4.0\u00d7BEiT [1]224283.256.71.5\u00d7\u2020Though our main focus is to learn representations thatare better for fine-tuning, we also report the linear probingaccuracy of different approaches for reference.4.3.",
+      "token_count": 450
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0025",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 25,
+      "section": "preamble",
+      "text": "Scaling Experiments with Swin TransformerOurs224283.856.71.0\u00d7We adopt Swin Transformer of different model sizes forexperiments, including Swin-B, Swin-L, SwinV2-H, andSwinV2-G [33].To reduce experimental overheads, weadopt a smaller image size of 1922 in pre-training, and astep learning rate scheduler that the experiments of differ-ent training lengths can reuse model training of the firststep. The base learning rate of the first learning rate stepis set 4e-4 and lasts for 7/8 of the total training epochs.The learning rate is divided by 10 for the remaining epochs.For model sizes of H and G, we use the variants introducedin [33], which have stronger stability than the original ver-sion. All models use the ImageNet-1K dataset for training,except that SwinV2-G uses a larger and privately collectedImageNet-22K-ext dataset, as detailed in [33].that recovering all image pixels as 82.8% vs. 81.7%. Thisimplies that the two tasks are fundamentally different intheir internal mechanisms, and the task to predict might bea more promising representation learning approach.4.2.",
+      "token_count": 258
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0026",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 26,
+      "section": "preamble",
+      "text": "Thisimplies that the two tasks are fundamentally different intheir internal mechanisms, and the task to predict might bea more promising representation learning approach.4.2. Comparison to Previous Approaches on ViT-BAs previous works [1, 5] performed experiments on theViT architectures, for fair comparison, we also conduct ex-periments using the ViT-B architecture.In pre-training, 800 epochs with a cosine learning ratescheduler and a 20-epoch linear warm-up procedure are em-ployed. All other hyper-parameters strictly follow the samesettings as in the ablation study, except that we use a 2242When using ImageNet-1K for pre-training, all mod-els are trained by 800 epochs, with most other hyper-parameters following that in ablations.In fine-tuning, alarger image size of 2242 is employed.For SwinV2-H,we also consider a larger resolution of 5122. The traininglength of fine-tuning is set 100-epoch, except for SwinV2-Hwhere 50-epoch is used. The layer-wise learning rate decayis set as 0.8, 0.75, and 0.7 for Swin-B, Swin-L, and SwinV2-H, respectively.",
+      "token_count": 267
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0027",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 27,
+      "section": "preamble",
+      "text": "The layer-wise learning rate decayis set as 0.8, 0.75, and 0.7 for Swin-B, Swin-L, and SwinV2-H, respectively. Other fine-tuning hyper-parameters followthat in ablation.input resolution to be the same as in previous approaches.In fine-tuning, we adopt a layer-wise learning rate decay of0.65 following [1], and keep all other settings strictly thesame as in our ablation study. In linear probing, we fol-low [1] to choose an inter-mediate layer of ViT-B whichproduces the best linear probing accuracy. 100-epoch train-ing with a 5-epoch linear warm-up step is employed.the shape and texture of masked parts can be well recov-ered, as shown by the penguin, the mountain, the sailboat,and the persons.",
+      "token_count": 180
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0028",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 28,
+      "section": "preamble",
+      "text": "On the unmasked area, there is a severecheckerboard artifact due to that the recovery of unmaskedarea is not learnt during training; 2) by masking most partsof a major object (larger than 90%), the model can still pre-dict an existence of object by the negligible clues; 3) whenthe objects are fully masked out, the masked area will beinpainted with background textures.These observations indicate that the approach has learntstrong reasoning ability of objects, and the ability is not dueto memorization of image identities or the simple copyingof nearby pixels.Prediction v.s. reconstructionWe have shown the com-parison of the representations learnt by a masked predic-tion task (our approach), and a joint masked prediction andvisible signal reconstruction task in Table 4, which revealsthat the pure masked prediction task performs significantlybetter. Figure 5 compares the recovery effects by two ap-proaches.",
+      "token_count": 189
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0029",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 29,
+      "section": "preamble",
+      "text": "Figure 5 compares the recovery effects by two ap-proaches. It shows that the latter approach makes betterlooking, however, probably the model capacity is wasted atthe recovery of the unmasked area which may not be thatuseful for fine-tuning.ImageNet-1K, which is the highest number among methodsthat use ImageNet-1K data only.While all previous billion-level vision models rely onGoogle\u2019s JFT-3B dataset for model training [11,44,58], theproposed SimMIM approach is used to aid the training ofa 3B SwinV2-G model [33] by using \u223c40\u00d7 smaller datathan that of JFT-3B. It achieves strong performance on fourrepresentative vision benchmarks: 84.0% top-1 accuracy onImageNet-V2 classification [42], 63.1/54.4 box/mask mAPon COCO object detection [6,31], 59.9 mIoU on ADE20Ksemantic segmentation [52, 63], and 86.8% top-1 acc onKinetics-400 action recognition [28, 35]. More details aredescribed in [33].Effects of masked patch sizeFigure 6 shows the recov-ery of an image with different masked patch size under afixed masking ratio of 0.6.",
+      "token_count": 281
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0030",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 30,
+      "section": "preamble",
+      "text": "More details aredescribed in [33].Effects of masked patch sizeFigure 6 shows the recov-ery of an image with different masked patch size under afixed masking ratio of 0.6. It can be seen that the details canbe much better recovered when the masked patch size issmaller, however, the learnt representations transfer worse.Probably, with smaller patch size, the prediction task can beeasily accomplished by close-by pixels or textures.4.4. VisualizationIn this section, we attempt to understand the proposedapproach as well as some critical designs through visual-izations. All example images are from the ImageNet-1Kvalidation set.5. ConclusionThis paper presents a simple yet effective self-supervisedlearning framework, SimMIM, to leverage masked imagemodeling for representation learning. This framework ismade as simple as possible: 1) a random masking strategywith a moderately large masked patch size; 2) predictingraw pixels of RGB values by direct regression task; 3) theprediction head can be as light as a linear layer. We hope ourstrong results as well as the simple framework can facilitatefuture study of this line, and encourage in-depth interactionbetween AI fields.What capability is learned?Figure 4 shows the recov-ered images with several human-designed masks, to under-stand what capability is learnt through masked image mod-eling.",
+      "token_count": 281
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0031",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 31,
+      "section": "preamble",
+      "text": "The human-designed masks (from left to right) con-sist of a random mask, a mask to remove most parts of amajor object, and a mask to remove all of the major object,respectively. We can draw the following observations: 1) byrandom masking moderate parts of the major object, bothAcknowledgementlr scheduler100 epochs300 epochscosine82.883.0step82.983.3We thank many colleagues at Microsoft for their help, inparticular, Li Dong, Furu Wei, Eric Chang, Lidong Zhou,Jing Tao, Aaron Zhang, Edward Cui, Peng Cheng and FanYang for useful discussion and the help on GPU resourcesand datasets.tion, COCO object detection and ADE20K semantic seg-mentation.AppendixC.1.",
+      "token_count": 162
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0032",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 32,
+      "section": "preamble",
+      "text": "Detailed SettingsModelSwin-BSwin-LSwinV2-HBase Channel128192352Depths{2, 2, 18, 2}{2, 2, 18, 2}{2, 2, 18, 2}Params88M197M658MPre-trainingInput Size192192192Window Size61212FLOPs11.3G26.0G86.2GFine-tuningInput Size224224224Window Size71414FLOPs15.4G35.8G118.1GiNaturalist 2018 classificationiNaturalist [48] 2018 is along-tail image classification dataset with more than 8,000categories. It includes 437,513 training images and 24,426validation images. We fine-tune the pre-trained models us-ing an AdamW optimizer by 100 epochs. The fine-tuninghyper-parameters are: a batch size of 2048, a base learn-ing rate of 1.6e-2, a weight decay of 0.05, \u03b21 = 0.9,\u03b22 = 0.999, a stochastic depth [26] ratio of 0.1, and alayer-wise learning rate decay of 0.9.",
+      "token_count": 263
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0033",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 33,
+      "section": "preamble",
+      "text": "We follow the samedata augmentation strategies used in [1], including Ran-dAug [10], Mixup [59], Cutmix [57], label smoothing [45],and random erasing [62].COCO object detectionA Mask-RCNN [22] frameworkis adopted and all models are trained with a 3\u00d7 schedule(36 epochs). We utilize an AdamW [29] optimizer with alearning rate of 6e-5, a weight decay of 0.05, and a batchsize of 32. Following [17], we employ a large jittering aug-mentation (1024 \u00d7 1024 resolution, scale range [0.1, 2.0]).The window size for Swin-B is set to 7 and that for Swin-Land SwinV2-H models is 14.A. Detailed ArchitecturesThe detailed architecture specifications are shown in Ta-ble 8, where an input image size of 192 \u00d7 192 is used forpre-training and 224 \u00d7 224 is used in fine-tuning.B. The Effect of Learning Rate SchedulersIn our ablation study, we follow common practice [1,15]to use a cosine learning rate scheduler.",
+      "token_count": 250
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0034",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 34,
+      "section": "preamble",
+      "text": "The Effect of Learning Rate SchedulersIn our ablation study, we follow common practice [1,15]to use a cosine learning rate scheduler. In our scaling up ex-periments, we adopt a step learning rate scheduler to reduceexperimental overheads of potentially studying the effectsof different training lengths.ADE20K semantic segmentationFollowing [34], AnUPerNet framework [52] is used following [34].Weuse an AdamW [29] optimizer using the following hyper-parameters: a weight decay of 0.05, a batch size of 32, alayer-wise decay rate of 0.9, and a learning rate searchingfrom 1e-4 and 3e-4. All models are trained for 80K iter-ations with an input resolution of 512\u00d7512 and a windowsize of 20. In inference, a multi-scale test using resolutionsthat are [0.75, 0.875, 1.0, 1.125, 1.25]\u00d7 of 512\u00d72048 isemployed.In this section, we investigate the effects of differentschedulers on fine-tuning accuracy. Both schedulers adopt10-epoch linear warm-up.",
+      "token_count": 248
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0035",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 35,
+      "section": "preamble",
+      "text": "Both schedulers adopt10-epoch linear warm-up. For the step learning rate sched-uler, the base learning rate is set as 8e-4, and is decayed bya factor of 10 at 90% and 95% of the total training length.For this comparison, we follow the default settings used inablation, except that the scheduler is changed. As shownin Table 9, the step scheduler performs marginally betterthan the cosine scheduler, by +0.1% using a 100-epoch pre-training, and by +0.3% using a longer 300-epoch trainingprocedure.For ADE20K experiments, we initialized the segmen-tation models using model weights after supervised fine-tuning on ImageNet-1K, because its performance is su-perior to using the self-supervised pre-trained weights di-rectly.C. Results on Downstream TasksC.2.",
+      "token_count": 188
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0036",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 36,
+      "section": "preamble",
+      "text": "Results on Downstream TasksC.2. Ablation StudiesIn this section, we add more results on several down-stream tasks, including iNaturalist (iNat) 2018 classifica-HeadImageNetiNat-2018COCOADE20KTop-1 Acc Top-1 Acc mAPboxmIoULinear82.875.249.950.02-layer MLP82.875.050.149.9inverse Swin-T82.474.949.849.4inverse Swin-B82.575.049.849.0Sup.OursCOCOADE20KCOCOADE20KmAPboxmIoUmAPboxmIoUSwin-B50.250.452.352.8Swin-L50.950.053.853.5SwinV2-H50.249.854.454.2BackbonePred.",
+      "token_count": 182
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0037",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 37,
+      "section": "preamble",
+      "text": "ResolutionBin Num. (Top-1 acc %)24816322566282.582.782.882.982.882.448282.582.882.782.682.582.3192282.782.982.782.7N/AN/ALossPred.ImageNetiNat-2018COCOADE20KResol.Top-1 AccTop-1 AccmAPboxmIoU8-bin48282.775.350.049.7256-bin48282.374.649.749.3iGPT48282.475.049.649.1BEiT-82.775.250.148.8\u21131192282.875.249.950.0modeling.C.3. Scaling ExperimentsD. More Results on Channel-wise Bin ColorDiscretizationsults of ImageNet-1K from the main body to these tablesfor reference.E. SimMIM with ConvNetsWith the remarkable performance of SimMIM on VisionTransformers, we want to verify its effectiveness on versa-tile architectures. Here we adopt ResNet-50\u00d74 as the basearchitecture. The overall training setup remains the sameas that of Swin-Base.",
+      "token_count": 250
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0038",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 38,
+      "section": "preamble",
+      "text": "Here we adopt ResNet-50\u00d74 as the basearchitecture. The overall training setup remains the sameas that of Swin-Base. We use masked tokens to replace theoriginal features after the stem of a 3 \u00d7 3 convolution ofstride = 2 followed by a 2\u00d72 max-pooling operator.We also use these additional down-stream tasks to ver-ify different masking strategies, as shown in Figure 7. Itturns out that the observations in Figure 3 of the main pa-per also hold: 1) the AvgDist measure is a good indicatorfor the learning effectiveness of masked image modeling;2) an AvgDist of 15 is empirically good for masked imageOn ResNet-50\u00d74, SimMIM achieves 81.6% top-1 accu-racy on ImageNet-1K validation set using 300-epoch pre-training and 100-epoch fine-tuning, outperforming the su-pervised counterpart by +0.9% (vs. 80.7%). This indicatesthe generality of SimMIM.[14] David L Donoho. Compressed sensing.",
+      "token_count": 235
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0039",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 39,
+      "section": "preamble",
+      "text": "This indicatesthe generality of SimMIM.[14] David L Donoho. Compressed sensing. IEEE Transactionson information theory, 52(4):1289\u20131306, 2006. 3[15] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov,Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner,Mostafa Dehghani, Matthias Minderer, Georg Heigold, Syl-vain Gelly, Jakob Uszkoreit, and Neil Houlsby. An image isworth 16x16 words: Transformers for image recognition atscale. In International Conference on Learning Representa-tions, 2021. 2, 3, 7, 9[16] Alexey Dosovitskiy, Jost Tobias Springenberg, Martin Ried-References[1] Hangbo Bao, Li Dong, and Furu Wei. Beit: Bert pre-trainingof image transformers.arXiv preprint arXiv:2106.08254,2021. 2, 3, 4, 5, 6, 7, 9[2] Tom B Brown, Benjamin Mann, Nick Ryder, Melanie Sub-miller, and Thomas Brox.",
+      "token_count": 269
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0040",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 40,
+      "section": "preamble",
+      "text": "Discriminative unsupervised fea-ture learning with convolutional neural networks.In Ad-vances in neural information processing systems, pages 766\u2013774, 2014. 3[17] Golnaz Ghiasi, Yin Cui, Aravind Srinivas, Rui Qian, Tsung-biah, Jared Kaplan, Prafulla Dhariwal, Arvind Neelakan-tan, Pranav Shyam, Girish Sastry, Amanda Askell, et al.Language models are few-shot learners.arXiv preprintarXiv:2005.14165, 2020. 1, 2[3] Yue Cao, Zhenda Xie, Bin Liu, Yutong Lin, Zheng Zhang,Yi Lin, Ekin D. Cubuk, Quoc V. Le, and Barret Zoph. Simplecopy-paste is a strong data augmentation method for instancesegmentation. In Proceedings of the IEEE/CVF Conferenceon Computer Vision and Pattern Recognition (CVPR), pages2918\u20132928, June 2021. 9[18] Spyros Gidaris, Praveer Singh, and Nikos Komodakis. Un-and Han Hu. Parametric instance classification for unsuper-vised visual feature learning.",
+      "token_count": 266
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0041",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 41,
+      "section": "preamble",
+      "text": "Un-and Han Hu. Parametric instance classification for unsuper-vised visual feature learning. Advances in Neural Informa-tion Processing Systems, 33, 2020. 3, 4[4] Mathilde Caron, Piotr Bojanowski, Armand Joulin, andMatthijs Douze. Deep clustering for unsupervised learningof visual features. In Proceedings of the European Confer-ence on Computer Vision (ECCV), pages 132\u2013149, 2018. 3[5] Mathilde Caron, Hugo Touvron, Ishan Misra, Herv\u00b4e J\u00b4egou,supervised representation learning by predicting image rota-tions. arXiv preprint arXiv:1803.07728, 2018. 3[19] Jean-Bastien Grill, Florian Strub, Florent Altch\u00b4e, CorentinTallec, Pierre Richemond, Elena Buchatskaya, Carl Doersch,Bernardo Avila Pires, Zhaohan Guo, Mohammad Ghesh-laghi Azar, et al. Bootstrap your own latent-a new approachto self-supervised learning.",
+      "token_count": 248
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0042",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 42,
+      "section": "preamble",
+      "text": "Bootstrap your own latent-a new approachto self-supervised learning. Advances in Neural InformationProcessing Systems, 33, 2020. 3, 4, 6[20] Yizeng Han, Gao Huang, Shiji Song, Le Yang, HonghuiJulien Mairal, Piotr Bojanowski, and Armand Joulin. Emerg-ing properties in self-supervised vision transformers. arXivpreprint arXiv:2104.14294, 2021. 7[6] Kai Chen, Jiangmiao Pang, Jiaqi Wang, Yu Xiong, Xiaox-iao Li, Shuyang Sun, Wansen Feng, Ziwei Liu, JianpingShi, Wanli Ouyang, et al. Hybrid task cascade for instancesegmentation. In Proceedings of the IEEE/CVF Conferenceon Computer Vision and Pattern Recognition, pages 4974\u20134983, 2019. 2, 8[7] Mark Chen, Alec Radford, Rewon Child, Jeff Wu, and Hee-Wang, and Yulin Wang. Dynamic neural networks: A sur-vey. arXiv preprint arXiv:2102.04906, 2021. 3[21] Kaiming He, Haoqi Fan, Yuxin Wu, Saining Xie, and RossGirshick.",
+      "token_count": 289
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0043",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 43,
+      "section": "preamble",
+      "text": "Momentum contrast for unsupervised visual rep-resentation learning. CVPR, 2020. 1, 3, 4, 6[22] Kaiming He, Georgia Gkioxari, Piotr Doll\u00b4ar, and Ross Gir-woo Jun. Generative pretraining from pixels. Advances inNeural Information Processing Systems, 2020. 2, 4, 6[8] Ting Chen, Simon Kornblith, Mohammad Norouzi, and Ge-shick. Mask r-cnn. In ICCV, pages 2961\u20132969, 2017. 9[23] Olivier J H\u00b4enaff, Ali Razavi, Carl Doersch, SM Eslami, andoffrey Hinton. A simple framework for contrastive learningof visual representations. ICML, 2020. 1, 3, 4, 6[9] Xinlei Chen, Saining Xie, and Kaiming He. An empiricalAaron van den Oord. Data-efficient image recognition withcontrastive predictive coding. ICML, 2020. 2[24] Geoffrey Hinton and Ruslan Salakhutdinov.",
+      "token_count": 250
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0044",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 44,
+      "section": "preamble",
+      "text": "An empiricalAaron van den Oord. Data-efficient image recognition withcontrastive predictive coding. ICML, 2020. 2[24] Geoffrey Hinton and Ruslan Salakhutdinov. Reducing thestudy of training self-supervised vision transformers. arXivpreprint arXiv:2104.02057, 2021. 7[10] Ekin D Cubuk, Barret Zoph, Jonathon Shlens, and Quoc Vdimensionality of data with neural networks.Science,313(5786):504 \u2013 507, 2006. 3[25] Gao Huang, Danlu Chen, Tianhong Li, Felix Wu, LaurensLe.Randaugment:Practical automated data augmenta-tion with a reduced search space.In Proceedings of theIEEE/CVF Conference on Computer Vision and PatternRecognition Workshops, pages 702\u2013703, 2020. 5, 9[11] Zihang Dai, Hanxiao Liu, Quoc V. Le, and Mingxing Tan.van der Maaten, and Kilian Q Weinberger. Multi-scale densenetworks for resource efficient image classification. arXivpreprint arXiv:1703.09844, 2017. 3[26] Gao Huang, Yu Sun, Zhuang Liu, Daniel Sedra, and Kil-ian Q Weinberger. Deep networks with stochastic depth.",
+      "token_count": 298
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0045",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 45,
+      "section": "preamble",
+      "text": "Deep networks with stochastic depth. InEuropean conference on computer vision, pages 646\u2013661.Springer, 2016. 5, 9[27] David H Hubel and Torsten N Wiesel.Receptive fields,binocular interaction and functional architecture in the cat\u2019svisual cortex. The Journal of physiology, 160(1):106\u2013154,1962. 1[28] Will Kay, Joao Carreira, Karen Simonyan, Brian Zhang,Coatnet: Marrying convolution and attention for all datasizes, 2021. 8[12] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and KristinaToutanova.Bert:Pre-training of deep bidirectionaltransformers for language understanding.arXiv preprintarXiv:1810.04805, 2018. 1, 2, 3[13] Carl Doersch, Abhinav Gupta, and Alexei A Efros. Unsuper-vised visual representation learning by context prediction. InICCV, pages 1422\u20131430, 2015. 1, 2Chloe Hillier, Sudheendra Vijayanarasimhan, Fabio Viola,Tim Green, Trevor Back, Paul Natsev, et al.",
+      "token_count": 266
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0046",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 46,
+      "section": "preamble",
+      "text": "The kinetics hu-man action video dataset. arXiv preprint arXiv:1705.06950,2017. 2, 8[29] Diederik P Kingma and Jimmy Ba. Adam: A method for[43] Carlos Riquelme, Joan Puigcerver, Basil Mustafa, MaximNeumann, Rodolphe Jenatton, Andr\u00b4e Susano Pinto, DanielKeysers, and Neil Houlsby. Scaling vision with sparse mix-ture of experts. arXiv preprint arXiv:2106.05974, 2021. 3[44] Carlos Riquelme, Joan Puigcerver, Basil Mustafa, Maximstochastic optimization.arXiv preprint arXiv:1412.6980,2014. 4, 9[30] Diederik P Kingma and Max Welling. Auto-encoding varia-Neumann, Rodolphe Jenatton, Andr\u00b4e Susano Pinto, DanielKeysers, and Neil Houlsby.",
+      "token_count": 222
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0047",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 47,
+      "section": "preamble",
+      "text": "Auto-encoding varia-Neumann, Rodolphe Jenatton, Andr\u00b4e Susano Pinto, DanielKeysers, and Neil Houlsby. Scaling vision with sparse mix-ture of experts, 2021. 8[45] Christian Szegedy, Vincent Vanhoucke, Sergey Ioffe, Jontional bayes. arXiv preprint arXiv:1312.6114, 2013. 3[31] Tsung-Yi Lin, Michael Maire, Serge Belongie, James Hays,Shlens, and Zbigniew Wojna. Rethinking the inception archi-tecture for computer vision. In Proceedings of the IEEE con-ference on computer vision and pattern recognition, pages2818\u20132826, 2016. 5, 9[46] Hugo Touvron, Matthieu Cord, Matthijs Douze, FranciscoPietro Perona, Deva Ramanan, Piotr Doll\u00b4ar, and C LawrenceZitnick. Microsoft coco: Common objects in context. InEuropean conference on computer vision, pages 740\u2013755.Springer, 2014. 2, 8[32] Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, MandarMassa, Alexandre Sablayrolles, and Herv\u00b4e J\u00b4egou.",
+      "token_count": 291
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0048",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 48,
+      "section": "preamble",
+      "text": "Trainingdata-efficient image transformers & distillation through at-tention. In International Conference on Machine Learning,pages 10347\u201310357. PMLR, 2021. 7[47] Trieu H Trinh, Minh-Thang Luong, and Quoc V Le. Selfie:Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettle-moyer, and Veselin Stoyanov. Roberta: A robustly optimizedbert pretraining approach. arXiv preprint arXiv:1907.11692,2019. 1, 2, 3[33] Ze Liu, Han Hu, Yutong Lin, Zhuliang Yao, Zhenda Xie,Self-supervised pretraining for image embedding.arXivpreprint arXiv:1906.02940, 2019. 2[48] Grant Van Horn, Oisin Mac Aodha, Yang Song, Yin Cui,Yixuan Wei, Jia Ning, Yue Cao, Zheng Zhang, Li Dong,et al.",
+      "token_count": 223
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0049",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 49,
+      "section": "preamble",
+      "text": "Swin transformer v2: Scaling up capacity and reso-lution. arXiv preprint arXiv:2111.09883, 2021. 2, 7, 8[34] Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei,Chen Sun, Alex Shepard, Hartwig Adam, Pietro Perona, andSerge Belongie. The inaturalist species classification and de-tection dataset. In Proceedings of the IEEE conference oncomputer vision and pattern recognition, pages 8769\u20138778,2018. 9[49] Pascal Vincent, Hugo Larochelle, Yoshua Bengio, andZheng Zhang, Stephen Lin, and Baining Guo. Swin trans-former: Hierarchical vision transformer using shifted win-dows. arXiv preprint arXiv:2103.14030, 2021. 3, 4, 9[35] Ze Liu, Jia Ning, Yue Cao, Yixuan Wei, Zheng Zhang,Stephen Lin, and Han Hu.",
+      "token_count": 228
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0050",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 50,
+      "section": "preamble",
+      "text": "Video swin transformer, 2021.2, 8[36] Mehdi Noroozi and Paolo Favaro.Unsupervised learningof visual representations by solving jigsaw puzzles.InEuropean Conference on Computer Vision, pages 69\u201384.Springer, 2016. 3[37] AaronvandenOord,OriolVinyals,andKorayKavukcuoglu.Neural discrete representation learning.arXiv preprint arXiv:1711.00937, 2017. 3[38] Deepak Pathak, Philipp Krahenbuhl, Jeff Donahue, TrevorPierre-Antoine Manzagol. Extracting and composing robustfeatures with denoising autoencoders. In Proceedings of the25th international conference on Machine learning, pages1096\u20131103, 2008. 3[50] Pascal Vincent, Hugo Larochelle, Isabelle Lajoie, YoshuaBengio,Pierre-AntoineManzagol,andL\u00b4eonBottou.Stacked denoising autoencoders: Learning useful represen-tations in a deep network with a local denoising criterion.Journal of machine learning research, 11(12), 2010. 3[51] Zhirong Wu, Yuanjun Xiong, Stella X Yu, and Dahua Lin.Unsupervised feature learning via non-parametric instancediscrimination.",
+      "token_count": 294
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0051",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 51,
+      "section": "preamble",
+      "text": "In CVPR, pages 3733\u20133742, 2018. 1, 3[52] Tete Xiao, Yingcheng Liu, Bolei Zhou, Yuning Jiang, andDarrell, and Alexei A Efros.Context encoders: Featurelearning by inpainting.In Proceedings of the IEEE con-ference on computer vision and pattern recognition, pages2536\u20132544, 2016. 2, 3, 4[39] Patrick Perez, Michel Gangnet, and Andrew Blake. PoissonJian Sun. Unified perceptual parsing for scene understand-ing. In Proceedings of the European Conference on Com-puter Vision (ECCV), pages 418\u2013434, 2018. 2, 8, 9[53] Zhenda Xie, Yutong Lin, Zheng Zhang, Yue Cao, Stephenimage editing. In ACM SIGGRAPH 2003 Papers, pages 313\u2013318. 2003. 3[40] Aditya Ramesh,Mikhail Pavlov,Gabriel Goh,ScottGray, Chelsea Voss, Alec Radford, Mark Chen, and IlyaSutskever.Zero-shot text-to-image generation.arXivpreprint arXiv:2102.12092, 2021. 4[41] Marc' aurelio Ranzato, Christopher Poultney, Sumit Chopra,Lin, and Han Hu.",
+      "token_count": 296
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0052",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 52,
+      "section": "preamble",
+      "text": "Propagate yourself: Exploring pixel-levelconsistency for unsupervised visual representation learning.In Proceedings of the IEEE/CVF Conference on ComputerVision and Pattern Recognition, pages 16684\u201316693, 2021.3[54] Zhenda Xie, Zheng Zhang, Xizhou Zhu, Gao Huang, andand Yann Cun. Efficient learning of sparse representationswith an energy-based model. In B. Sch\u00a8olkopf, J. Platt, and T.Hoffman, editors, Advances in Neural Information Process-ing Systems, volume 19. MIT Press, 2007. 3[42] Benjamin Recht, Rebecca Roelofs, Ludwig Schmidt, andStephen Lin.Spatially adaptive inference with stochasticfeature sampling and interpolation, 2020. 3[55] Raymond A. Yeh, Chen Chen, Teck Yian Lim, Alexander G.Schwing, Mark Hasegawa-Johnson, and Minh N. Do. Se-mantic image inpainting with deep generative models.InProceedings of the IEEE Conference on Computer Visionand Pattern Recognition (CVPR), July 2017. 3Vaishaal Shankar. Do imagenet classifiers generalize to im-agenet?, 2019. 2, 8[56] Jiahui Yu, Zhe Lin, Jimei Yang, Xiaohui Shen, Xin Lu, andThomas S Huang.",
+      "token_count": 290
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0053",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 53,
+      "section": "preamble",
+      "text": "Do imagenet classifiers generalize to im-agenet?, 2019. 2, 8[56] Jiahui Yu, Zhe Lin, Jimei Yang, Xiaohui Shen, Xin Lu, andThomas S Huang. Free-form image inpainting with gatedconvolution. In Proceedings of the IEEE/CVF InternationalConference on Computer Vision, pages 4471\u20134480, 2019. 3[57] Sangdoo Yun, Dongyoon Han, Seong Joon Oh, SanghyukChun, Junsuk Choe, and Youngjoon Yoo. Cutmix: Regular-ization strategy to train strong classifiers with localizable fea-tures. In Proceedings of the IEEE/CVF International Con-ference on Computer Vision, pages 6023\u20136032, 2019. 5, 9[58] Xiaohua Zhai, Alexander Kolesnikov, Neil Houlsby, and Lu-cas Beyer. Scaling vision transformers, 2021. 8[59] Hongyi Zhang, Moustapha Cisse, Yann N Dauphin, andDavid Lopez-Paz. mixup: Beyond empirical risk minimiza-tion. arXiv preprint arXiv:1710.09412, 2017. 5, 9[60] Richard Zhang, Phillip Isola, and Alexei A Efros.",
+      "token_count": 291
+    },
+    {
+      "chunk_id": "2111.09886_chunk_0054",
+      "arxiv_id": "2111.09886",
+      "chunk_index": 54,
+      "section": "preamble",
+      "text": "Colorfulimage colorization.In European conference on computervision, pages 649\u2013666. Springer, 2016. 1, 3[61] Richard Zhang, Phillip Isola, and Alexei A Efros. Split-brainautoencoders: Unsupervised learning by cross-channel pre-diction. In CVPR, pages 1058\u20131067, 2017. 1, 3[62] Zhun Zhong, Liang Zheng, Guoliang Kang, Shaozi Li, andYi Yang. Random erasing data augmentation. In Proceedingsof the AAAI Conference on Artificial Intelligence, volume 34,pages 13001\u201313008, 2020. 5, 9[63] Bolei Zhou, Hang Zhao, Xavier Puig, Tete Xiao, Sanja Fi-dler, Adela Barriuso, and Antonio Torralba. Semantic under-standing of scenes through the ade20k dataset. InternationalJournal on Computer Vision, 2018. 2, 8",
+      "token_count": 217
+    }
+  ]
+}

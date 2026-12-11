@@ -22,45 +22,8 @@ try:
 except ImportError:
     pass
 
+from retrieval.llm_client import get_gemini_model
 logger = logging.getLogger(__name__)
-
-_client = None
-_backend = None
-
-def _get_gemini_client():
-    """Lazily load Gemini client, supporting both google.genai and google.generativeai."""
-    global _client, _backend
-    if _client is not None:
-        return _client, _backend
-
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY is not set. Please set GEMINI_API_KEY in your .env file.")
-
-    # Try modern google-genai SDK first
-    try:
-        from google import genai
-        _client = genai.Client(api_key=api_key)
-        _backend = "genai"
-        logger.info("Initialized Gemini via google-genai SDK.")
-        return _client, _backend
-    except ImportError:
-        pass
-
-    # Try legacy google-generativeai SDK
-    try:
-        import google.generativeai as legacy_genai
-        legacy_genai.configure(api_key=api_key)
-        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-        _client = legacy_genai.GenerativeModel(model_name)
-        _backend = "google.generativeai"
-        logger.info("Initialized Gemini via google-generativeai SDK.")
-        return _client, _backend
-    except ImportError:
-        raise ImportError(
-            "Neither google-genai nor google-generativeai is installed. "
-            "Please run: pip install google-genai"
-        )
 
 @dataclass
 class GeneratedAnswer:
@@ -125,7 +88,7 @@ def format_evidence(chunks: list[Any]) -> Tuple[str, Dict[int, dict]]:
 
         lines.append(
             f"[{i}] Source: {title} ({year}) — {section}\n"
-            f"     {text[:500]}"
+            f"     {text}"
         )
 
         chunk_lookup[i] = {
@@ -276,18 +239,9 @@ def generate_answer(
         if delay > 0:
             time.sleep(delay)
 
-        client, backend = _get_gemini_client()
-        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-
-        if backend == "genai":
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-            )
-            answer_text = response.text.strip()
-        else:
-            response = client.generate_content(prompt)
-            answer_text = response.text.strip()
+        model = get_gemini_model()
+        response = model.generate_content(prompt)
+        answer_text = response.text.strip()
 
         # Parse citations
         answer_text, citations, evidence_used = parse_citations_from_answer(

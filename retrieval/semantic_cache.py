@@ -20,7 +20,7 @@ CV number to track:
 import json
 import time
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from sqlalchemy import text
@@ -41,6 +41,7 @@ class CacheResult:
     """Result from cache lookup."""
     hit: bool
     answer: str = ""
+    citations: list = field(default_factory=list)
     similarity: float = 0.0
     original_query: str = ""
     latency_ms: int = 0
@@ -79,6 +80,7 @@ def cache_lookup(
     query: str,
     engine=None,
     threshold: float = SIMILARITY_THRESHOLD,
+    pipeline_variant: str = "hybrid",
 ) -> CacheResult:
     """
     Look up a query in the semantic cache.
@@ -112,13 +114,15 @@ def cache_lookup(
                         AS similarity,
                     created_at
                 FROM query_cache
-                WHERE 1 - (query_embedding <=> CAST(:embedding AS vector))
+                WHERE pipeline_variant = :variant
+                  AND 1 - (query_embedding <=> CAST(:embedding AS vector))
                       >= :threshold
                 ORDER BY query_embedding <=> CAST(:embedding AS vector)
                 LIMIT 1
             """), {
                 "embedding": str(query_embedding),
                 "threshold": threshold,
+                "variant": pipeline_variant,
             }).fetchone()
 
             if row:
@@ -142,6 +146,7 @@ def cache_lookup(
                 return CacheResult(
                     hit=True,
                     answer=row[2],
+                    citations=row[3] if isinstance(row[3], list) else [],
                     similarity=similarity,
                     original_query=row[1],
                     latency_ms=elapsed,

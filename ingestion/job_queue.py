@@ -131,7 +131,6 @@ _queue = JobQueue()
 def get_queue() -> JobQueue:
     return _queue
 
-
 # ── Job runner ────────────────────────────────────────────────
 
 def run_ingestion_job(job_id: str, pdf_path: str, filename: str):
@@ -167,10 +166,18 @@ def run_ingestion_job(job_id: str, pdf_path: str, filename: str):
         from ingestion.extract_text import extract_text_from_pdf
         extraction = extract_text_from_pdf(pdf_path)
 
+        import fitz
+        with fitz.open(pdf_path) as doc:
+            pdf_meta = doc.metadata or {}
+        inferred_title = (pdf_meta.get("title") or "").strip()
+        if not inferred_title or len(inferred_title) < 4:
+            preamble = extraction["sections"].get("preamble", "").strip().splitlines()
+            inferred_title = preamble[0].strip()[:200] if preamble else arxiv_id
+
         arxiv_id = filename.replace(".pdf", "")
         paper_data = {
             "arxiv_id":       arxiv_id,
-            "title":          arxiv_id,
+            "title":          inferred_title,
             "authors":        [],
             "year":           datetime.now().year,
             "abstract":       extraction["sections"].get("abstract", "")[:500],

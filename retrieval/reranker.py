@@ -48,11 +48,14 @@ def load_reranker():
     if _model is None:
         model_target = _get_model_path()
         logger.info(f"Loading reranker model: {model_target}")
+        import torch
         from transformers import AutoTokenizer, AutoModelForSequenceClassification
         _tokenizer = AutoTokenizer.from_pretrained(model_target)
         _model = AutoModelForSequenceClassification.from_pretrained(
             model_target
         )
+        if torch.cuda.is_available():
+            _model = _model.to("cuda")
         _model.eval()
         logger.info("Reranker model loaded successfully.")
     return _tokenizer, _model
@@ -81,19 +84,21 @@ def rerank(
     results: list,
     top_k: int = 8,
     batch_size: int = 16,
+    graph_rrf_weight: float = 0.0,
 ) -> list[RankedResult]:
     """
     Rerank a list of HybridResult or SearchResult objects using
-    a cross-encoder model.
+    a cross-encoder model, fused with symbolic graph rank via RRF (k=60).
 
     Args:
         query: the original search query
         results: list of HybridResult objects from the retriever
         top_k: number of results to keep after reranking
         batch_size: how many pairs to score at once
+        graph_rrf_weight: RRF weight for graph rank (0.0 = pure cross-encoder)
 
     Returns:
-        list of RankedResult sorted by rerank_score descending
+        list of RankedResult sorted by fused RRF score descending
     """
     if not results:
         return []
@@ -116,6 +121,8 @@ def rerank(
                 max_length=512,
                 return_tensors="pt",
             )
+            device = next(model.parameters()).device
+            encoded = {k: v.to(device) for k, v in encoded.items()}
 
             with torch.no_grad():
                 outputs = model(**encoded)
@@ -136,16 +143,33 @@ def rerank(
             f"keeping top {top_k}"
         )
 
-        # Attach scores to results and sort
-        scored = sorted(
-            zip(results, all_scores),
-            key=lambda x: x[1],
-            reverse=True,
+        RRF_K = 60
+
+        ce_order = sorted(
+            enumerate(all_scores), key=lambda x: x[1], reverse=True
         )
+        ce_rank = {idx: rank for rank, (idx, _) in enumerate(ce_order, 1)}
+
+        graph_items = [
+            (idx, getattr(r, "graph_score", 0.0))
+            for idx, r in enumerate(results)
+            if getattr(r, "graph_score", 0.0) > 0.0
+        ]
+        graph_items.sort(key=lambda x: x[1], reverse=True)
+        g_rank = {idx: rank for rank, (idx, _) in enumerate(graph_items, 1)}
+
+        fused_list = []
+        for idx, (result, score) in enumerate(zip(results, all_scores)):
+            rrf = 1.0 / (RRF_K + ce_rank[idx])
+            if idx in g_rank and graph_rrf_weight > 0.0:
+                rrf += graph_rrf_weight * (1.0 / (RRF_K + g_rank[idx]))
+            fused_list.append((result, float(score), rrf))
+
+        scored = sorted(fused_list, key=lambda x: x[2], reverse=True)
 
         # Build RankedResult objects
         ranked = []
-        for rank, (result, score) in enumerate(scored[:top_k], 1):
+        for rank, (result, score, rrf) in enumerate(scored[:top_k], 1):
             ranked.append(RankedResult(
                 chunk_id=result.chunk_id,
                 arxiv_id=result.arxiv_id,
@@ -154,10 +178,9 @@ def rerank(
                 section=result.section,
                 text=result.text,
                 token_count=result.token_count,
-                vector_score=getattr(result, "vector_score", 0.0),
+                vector_score=getattr(result, "vector_score", getattr(result, "similarity", 0.0)),
                 graph_score=getattr(result, "graph_score", 0.0),
-                final_score=getattr(result, "final_score",
-                                    getattr(result, "similarity", 0.0)),
+                final_score=round(rrf, 6),
                 rerank_score=round(float(score), 4),
                 rerank_rank=rank,
                 source=getattr(result, "source", "vector_only"),

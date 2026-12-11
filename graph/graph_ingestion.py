@@ -121,7 +121,9 @@ def resolve_extends_relationships(
         # Add common short names
         short_names = _extract_short_names(e["title"])
         for name in short_names:
-            title_lookup[name.lower()] = arxiv_id
+            key = name.lower().strip()
+            if key and key not in title_lookup:
+                title_lookup[key] = arxiv_id
 
     extends_created = 0
     for entities in all_entities:
@@ -129,12 +131,24 @@ def resolve_extends_relationships(
         for extends_name in entities.get("extends", []):
             extends_lower = extends_name.lower().strip()
             # Find the target paper
-            target_id = None
-            for lookup_name, lookup_id in title_lookup.items():
-                if extends_lower in lookup_name or lookup_name in extends_lower:
-                    if lookup_id != arxiv_id:  # don't self-reference
-                        target_id = lookup_id
-                        break
+            if not extends_lower:
+                continue
+
+            # 1. Exact alias/title match first
+            target_id = title_lookup.get(extends_lower)
+            if target_id == arxiv_id:
+                target_id = None
+
+            # 2. Closest-length substring match if no exact hit
+            if not target_id:
+                candidates = [
+                    (abs(len(k) - len(extends_lower)), v)
+                    for k, v in title_lookup.items()
+                    if v != arxiv_id and (extends_lower in k or k in extends_lower)
+                ]
+                if candidates:
+                    candidates.sort(key=lambda x: x[0])
+                    target_id = candidates[0][1]
 
             if target_id:
                 client.run_write("""
@@ -143,27 +157,42 @@ def resolve_extends_relationships(
                     MERGE (p1)-[:EXTENDS]->(p2)
                 """, {"from_id": arxiv_id, "to_id": target_id})
                 extends_created += 1
-                logger.info(f"  EXTENDS: {arxiv_id} → {target_id} (via '{extends_name}')")
+                logger.info(f"  EXTENDS: {arxiv_id} -> {target_id} (via '{extends_name}')")
 
     logger.info(f"Created {extends_created} EXTENDS relationships")
     return extends_created
 
 
 def _extract_short_names(title: str) -> list[str]:
-    """Extract common short names from a paper title."""
+    """Extract common short names and acronyms from a paper title."""
     import re
     names = []
-    # Find acronyms in parentheses e.g. "Vision Transformer (ViT)"
-    acronyms = re.findall(r'\(([A-Z][A-Za-z0-9\-]+)\)', title)
-    names.extend(acronyms)
-    # Find capitalized model names
-    model_names = re.findall(r'\b([A-Z][a-z]+(?:ViT|BERT|GPT|Net|Former|Transformer))\b', title)
-    names.extend(model_names)
-    # First word if capitalized and short
-    words = title.split()
-    if words and len(words[0]) <= 8 and words[0][0].isupper():
-        names.append(words[0])
-    return names
+    # Prefix before colon (e.g. "BEiT: ...", "CvT: ...", "SimMIM: ...")
+    if ":" in title:
+        prefix = title.split(":", 1)[0].strip()
+        if 2 <= len(prefix) <= 30:
+            names.append(prefix)
+    # Acronyms in parentheses e.g. "(ViT)"
+    names.extend(re.findall(r'\(([A-Z][A-Za-z0-9\-]+)\)', title))
+    # Capitalized model names (ViT, DeiT, Swin, ConvNeXt, CoAtNet, etc.)
+    names.extend(re.findall(r'\b([A-Z][A-Za-z0-9]*(?:ViT|BERT|GPT|Net|Former|Transformer|MIM|NeXt))\b', title))
+    # Special known title-to-acronym mappings
+    t_lower = title.lower()
+    if "an image is worth 16x16 words" in t_lower:
+        names.extend(["vit", "vision transformer"])
+    if "masked autoencoders are scalable vision learners" in t_lower:
+        names.append("mae")
+    if "training data-efficient image transformers" in t_lower:
+        names.append("deit")
+    if "end-to-end object detection with transformers" in t_lower:
+        names.append("detr")
+    if "emerging properties in self-supervised vision transformers" in t_lower:
+        names.append("dino")
+    if "learning transferable visual models from natural language" in t_lower:
+        names.append("clip")
+    if "attention is all you need" in t_lower:
+        names.append("transformer")
+    return list(dict.fromkeys(names))
 
 
 def run_graph_ingestion(

@@ -1,0 +1,440 @@
+{
+  "arxiv_id": "2106.04803",
+  "title": "CoAtNet: Marrying Convolution and Attention for All Data Sizes",
+  "authors": [
+    "Zihang Dai",
+    "Hanxiao Liu",
+    "Quoc V. Le",
+    "Mingxing Tan"
+  ],
+  "year": 2021,
+  "abstract": "Transformers have attracted increasing interests in computer vision, but they still fall behind state-of-the-art convolutional networks. In this work, we show that while Transformers tend to have larger model capacity, their generalization can be worse than convolutional networks due to the lack of the right inductive bias. To effectively combine the strengths from both architectures, we present CoAtNets(pronounced \"coat\" nets), a family of hybrid models built from two key insights: (1) depthwise Convolution and self-Attention can be naturally unified via simple relative attention; (2) vertically stacking convolution layers and attention layers in a principled way is surprisingly effective in improving generalization, capacity and efficiency. Experiments show that our CoAtNets achieve state-of-the-art performance under different resource constraints across various datasets: Without extra data, CoAtNet achieves 86.0% ImageNet top-1 accuracy; When pre-trained with 13M images from ImageNet-21K, our CoAtNet achieves 88.56% top-1 accuracy, matching ViT-huge pre-trained with 300M images from JFT-300M while using 23x less data; Notably, when we further scale up CoAtNet with JFT-3B, it achieves 90.88% top-1 accuracy on ImageNet, establishing a new state-of-the-art result.",
+  "categories": [
+    "cs.CV",
+    "cs.LG"
+  ],
+  "pdf_url": "https://arxiv.org/pdf/2106.04803v2",
+  "page_count": 18,
+  "sections_found": [
+    "preamble"
+  ],
+  "total_chunks": 52,
+  "chunks": [
+    {
+      "chunk_id": "2106.04803_chunk_0000",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 0,
+      "section": "preamble",
+      "text": "CoAtNet: Marrying Convolution and Attentionfor All Data SizesZihang Dai, Hanxiao Liu, Quoc V. Le, Mingxing TanGoogle Research, Brain Team{zihangd,hanxiaol,qvl,tanmingxing}@google.comAbstractTransformers have attracted increasing interests in computer vision, but they stillfall behind state-of-the-art convolutional networks. In this work, we show thatwhile Transformers tend to have larger model capacity, their generalization can beworse than convolutional networks due to the lack of the right inductive bias. Toeffectively combine the strengths from both architectures, we present CoAtNets(pronounced \u201ccoat\u201d nets), a family of hybrid models built from two key insights:(1) depthwise Convolution and self-Attention can be naturally uni\ufb01ed via simplerelative attention; (2) vertically stacking convolution layers and attention layers ina principled way is surprisingly effective in improving generalization, capacity andef\ufb01ciency.",
+      "token_count": 206
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0001",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 1,
+      "section": "preamble",
+      "text": "Experiments show that our CoAtNets achieve state-of-the-art perfor-mance under different resource constraints across various datasets: Without extradata, CoAtNet achieves 86.0% ImageNet top-1 accuracy; When pre-trained with13M images from ImageNet-21K, our CoAtNet achieves 88.56% top-1 accuracy,matching ViT-huge pre-trained with 300M images from JFT-300M while using23x less data; Notably, when we further scale up CoAtNet with JFT-3B, it achieves90.88% top-1 accuracy on ImageNet, establishing a new state-of-the-art result.1IntroductionSince the breakthrough of AlexNet [1], Convolutional Neural Networks (ConvNets) have been thedominating model architecture for computer vision [2, 3, 4, 5]. Meanwhile, with the success ofself-attention models like Transformers [6] in natural language processing [7, 8], many previousworks have attempted to bring in the power of attention into computer vision [9, 10, 11, 12]. Morerecently, Vision Transformer (ViT) [13] has shown that with almost1 only vanilla Transformer layers,one could obtain reasonable performance on ImageNet-1K [14] alone.",
+      "token_count": 276
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0002",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 2,
+      "section": "preamble",
+      "text": "Morerecently, Vision Transformer (ViT) [13] has shown that with almost1 only vanilla Transformer layers,one could obtain reasonable performance on ImageNet-1K [14] alone. More importantly, whenpre-trained on large-scale weakly labeled JFT-300M dataset [15], ViT achieves comparable resultsto state-of-the-art (SOTA) ConvNets, indicating that Transformer models potentially have highercapacity at scale than ConvNets.While ViT has shown impressive results with enormous JFT 300M training images, its performancestill falls behind ConvNets in the low data regime. For example, without extra JFT-300M pre-training,the ImageNet accuracy of ViT is still signi\ufb01cantly lower than ConvNets with comparable modelsize [5] (see Table 13). Subsequent works use special regularization and stronger data augmentationto improve the vanilla ViT [16, 17, 18], yet none of these ViT variants could outperform the SOTAconvolution-only models on ImageNet classi\ufb01cation given the same amount of data and computa-tion [19, 20]. This suggests that vanilla Transformer layers may lack certain desirable inductive biasespossessed by ConvNets, and thus require signi\ufb01cant amount of data and computational resourceto compensate.",
+      "token_count": 278
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0003",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 3,
+      "section": "preamble",
+      "text": "This suggests that vanilla Transformer layers may lack certain desirable inductive biasespossessed by ConvNets, and thus require signi\ufb01cant amount of data and computational resourceto compensate. Not surprisingly, many recent works have been trying to incorporate the induc-tive biases of ConvNets into Transformer models, by imposing local receptive \ufb01elds for attention1The initial projection stage can be seen as an aggressive down-sampling convolutional stem.layers [21, 22] or augmenting the attention and FFN layers with implicit or explicit convolutionaloperations [23, 24, 25]. However, these approaches are either ad-hoc or focused on injecting aparticular property, lacking a systematic understanding of the respective roles of convolution andattention when combined.In this work, we systematically study the problem of hybridizing convolution and attention fromtwo fundamental aspects in machine learning \u2013 generalization and model capacity. Our study showsthat convolutional layers tend to have better generalization with faster converging speed thanks totheir strong prior of inductive bias, while attention layers have higher model capacity that can bene\ufb01tfrom larger datasets. Combining convolutional and attention layers can achieve better generalizationand capacity; however, a key challenge here is how to effectively combine them to achieve bettertrade-offs between accuracy and ef\ufb01ciency.",
+      "token_count": 270
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0004",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 4,
+      "section": "preamble",
+      "text": "Combining convolutional and attention layers can achieve better generalizationand capacity; however, a key challenge here is how to effectively combine them to achieve bettertrade-offs between accuracy and ef\ufb01ciency. In this paper, we investigate two key insights: First, weobserve that the commonly used depthwise convolution can be effectively merged into attentionlayers with simple relative attention; Second, simply stacking convolutional and attention layers, in aproper way, could be surprisingly effective to achieve better generalization and capacity. Based onthese insights, we propose a simple yet effective network architecture named CoAtNet, which enjoysthe strengths from both ConvNets and Transformers.Our CoAtNet achieves SOTA performances under comparable resource constraints across differentdata sizes. Speci\ufb01cally, under the low-data regime, CoAtNet inherits the great generalization propertyof ConvNets thanks to the favorable inductive biases. Moreover, given abundant data, CoAtNet notonly enjoys the superior scalability of Transformer models, but also achieves faster convergence andthus improved ef\ufb01ciency. When only ImageNet-1K is used for training, CoAtNet achieves 86.0%top-1 accuracy, matching the prior art NFNet [20] under similar computation resource and trainingconditions.",
+      "token_count": 258
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0005",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 5,
+      "section": "preamble",
+      "text": "When only ImageNet-1K is used for training, CoAtNet achieves 86.0%top-1 accuracy, matching the prior art NFNet [20] under similar computation resource and trainingconditions. Further, when pre-trained on ImageNet-21K with about 10M images, CoAtNet reaches88.56% top-1 accuracy when \ufb01netuned on ImageNet-1K, matching the ViT-Huge pre-trained onJFT-300M, a 23\u00d7 larger dataset. Finally, when JFT-3B is used for pre-training, CoAtNet exhibitsbetter ef\ufb01ciency compared to ViT, and pushes the ImageNet-1K top-1 accuracy to 90.88% whileusing 1.5x less computation of the prior art set by ViT-G/14 [26].2ModelIn the section, we focus on the question of how to \u201coptimally\u201d combine the convolution and trans-former. Roughly speaking, we decompose the question into two parts:1. How to combine the convolution and self-attention within one basic computational block?2.",
+      "token_count": 235
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0006",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 6,
+      "section": "preamble",
+      "text": "Roughly speaking, we decompose the question into two parts:1. How to combine the convolution and self-attention within one basic computational block?2. How to vertically stack different types of computational blocks together to form a completenetwork?The rationale of the decomposition will become clearer as we gradually reveal our design choices.2.1Merging Convolution and Self-AttentionFor convolution, we mainly focus on the MBConv block [27] which employs depthwise convolu-tion [28] to capture the spatial interaction. A key reason of this choice is that both the FFN modulein Transformer and MBConv employ the design of \u201cinverted bottleneck\u201d, which \ufb01rst expands thechannel size of the input by 4x and later project the the 4x-wide hidden state back to the originalchannel size to enable residual connection.Besides the similarity of inverted bottleneck, we also notice that both depthwise convolution andself-attention can be expressed as a per-dimension weighted sum of values in a pre-de\ufb01ned receptive\ufb01eld.",
+      "token_count": 216
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0007",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 7,
+      "section": "preamble",
+      "text": "Speci\ufb01cally, convolution relies on a \ufb01xed kernel to gather information from a local receptive\ufb01eldyi =wi\u2212j \u2299xj(depthwise convolution),(1)j\u2208L(i)where xi, yi \u2208RD are the input and output at position i respectively, and L(i) denotes a localneighborhood of i, e.g., a 3x3 grid centered at i in image processing.In comparison, self-attention allows the receptive \ufb01eld to be the entire spatial locations and computesthe weights based on the re-normalized pairwise similarity between the pair (xi, xj):2yi =expi xjxj(self-attention),(2)k\u2208G expi xkj\u2208G|{z}Ai,jwhere G indicates the global spatial space. Before getting into the question of how to best combinethem, it is worthwhile to compare their relative strengths and weaknesses, which helps to \ufb01gure outthe good properties we hope to retain.\u2022 First of all, the depthwise convolution kernel wi\u2212j is an input-independent parameter of static value,while the attention weight Ai,j dynamically depends on the representation of the input. Hence, it ismuch easier for the self-attention to capture complicated relational interactions between differentspatial positions, a property that we desire most when processing high-level concepts.",
+      "token_count": 279
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0008",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 8,
+      "section": "preamble",
+      "text": "Hence, it ismuch easier for the self-attention to capture complicated relational interactions between differentspatial positions, a property that we desire most when processing high-level concepts. However,the \ufb02exibility comes with a risk of easier over\ufb01tting, especially when data is limited.\u2022 Secondly, notice that given any position pair (i, j), the corresponding convolution weight wi\u2212j onlycares about the relative shift between them, i.e. i \u2212j, rather than the speci\ufb01c values of i or j. Thisproperty is often referred to translation equivalence, which has been found to improve generalizationunder datasets of limited size [29]. Due to the usage of absolution positional embeddings, standardTransformer (ViT) lacks this property. This partially explains why ConvNets are usually better thanTransformers when the dataset is not enormously large.\u2022 Finally, the size of the receptive \ufb01eld is one of the most crucial differences between self-attentionand convolution. Generally speaking, a larger receptive \ufb01eld provides more contextual information,which could lead to higher model capacity. Hence, the global receptive \ufb01eld has been a keymotivation to employ self-attention in vision. However, a large receptive \ufb01eld requires signi\ufb01cantlymore computation.",
+      "token_count": 263
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0009",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 9,
+      "section": "preamble",
+      "text": "Hence, the global receptive \ufb01eld has been a keymotivation to employ self-attention in vision. However, a large receptive \ufb01eld requires signi\ufb01cantlymore computation. In the case of global attention, the complexity is quadratic w.r.t. spatial size,which has been a fundamental trade-off in applying self-attention models.PropertiesConvolutionSelf-AttentionTranslation Equivariance\u2713Input-adaptive Weighting\u2713Global Receptive Field\u2713Given the comparison above, an ideal model should be able to combine the 3 desirable properties inTable 1. With the similar form of depthwise convolution in Eqn. (1) and self-attention in Eqn. (2), astraightforward idea that could achieve this is simply to sum a global static convolution kernel withthe adaptive attention matrix, either after or before the Softmax normalization, i.e.,expi xjexpi xj + wi\u2212jyposti= + wi\u2212jxj or yprei=xj. (3)j\u2208Gk\u2208G expi xkj\u2208Gk\u2208G expi xk + wi\u2212kInterestingly, while the idea seems overly simpli\ufb01ed, the pre-normalization version ypre correspondsto a particular variant of relative self-attention [30, 31].",
+      "token_count": 275
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0010",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 10,
+      "section": "preamble",
+      "text": "In this case, the attention weight Ai,j isdecided jointly by the wi\u2212j of translation equivariance and the input-adaptive x\u22a4i xj, which canenjoy both effects depending on their relative magnitudes. Importantly, note that in order to enablethe global convolution kernel without blowing up the number of parameters, we have reloaded thenotation of wi\u2212j as a scalar (i.e., w \u2208RO(|G|)) rather than a vector in Eqn. (1). Another advantage ofthe scalar formulation of w is that retrieving wi\u2212j for all (i, j) is clearly subsumed by computingthe pairwise dot-product attention, hence resulting in minimum additional cost (see Appendix A.1).Given the bene\ufb01ts, we will use the Transformer block with the pre-normalization relative attentionvariant in Eqn. (3) as the key component of the proposed CoAtNet model.2To simplify the presentation, we deliberately omit the multi-head query, key and value projections for now.In the actual implementation, we always use the multi-head projections.2.2Vertical Layout DesignAfter \ufb01guring out a neat way to combine convolution and attention, we next consider how to utilize itto stack an entire network.As we have discuss above, the global context has a quadratic complexity w.r.t. the spatial size.",
+      "token_count": 278
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0011",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 11,
+      "section": "preamble",
+      "text": "Hence,if we directly apply the relative attention in Eqn. (3) to the raw image input, the computation willbe excessively slow due to the large number of pixels in any image of common sizes. Hence, toconstruct a network that is feasible in practice, we have mainly three options:(A) Perform some down-sampling to reduce the spatial size and employ the global relative attentionafter the feature map reaches manageable level.(B) Enforce local attention, which restricts the global receptive \ufb01eld G in attention to a local \ufb01eld Ljust like in convolution [22, 21].(C) Replace the quadratic Softmax attention with certain linear attention variant which only has alinear complexity w.r.t. the spatial size [12, 32, 33].We brie\ufb02y experimented with option (C) without getting a reasonably good result. For option (B), wefound that implementing local attention involves many non-trivial shape formatting operations thatrequires intensive memory access. On our accelerator of choice (TPU), such operation turns out to beextremely slow [34], which not only defeats the original purpose of speeding up global attention, butalso hurts the model capacity.",
+      "token_count": 245
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0012",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 12,
+      "section": "preamble",
+      "text": "On our accelerator of choice (TPU), such operation turns out to beextremely slow [34], which not only defeats the original purpose of speeding up global attention, butalso hurts the model capacity. Hence, as some recent work has studied this variant [22, 21], we willfocus on option (A) and compare our results with theirs in our empirical study (Section 4).For option (A), the down-sampling can be achieved by either (1) a convolution stem with aggressivestride (e.g., stride 16x16) as in ViT or (2) a multi-stage network with gradual pooling as in ConvNets.With these choices, we derive a search space of 5 variants and compare them in controlled experiments.\u2022 When the ViT Stem is used, we directly stack L Transformer blocks with relative attention, whichwe denote as VITREL.\u2022 When the multi-stage layout is used, we mimic ConvNets to construct a network of 5 stages (S0,S1, S2, S3 & S4), with spatial resolution gradually decreased from S0 to S4.",
+      "token_count": 229
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0013",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 13,
+      "section": "preamble",
+      "text": "At the beginningof each stage, we always reduce the spatial size by 2x and increase the number of channels (seeAppendix A.1 for the detailed down-sampling implementation).The \ufb01rst stage S0 is a simple 2-layer convolutional Stem and S1 always employs MBConv blockswith squeeze-excitation (SE), as the spatial size is too large for global attention. Starting fromS2 through S4, we consider either the MBConv or the Transformer block, with a constraint thatconvolution stages must appear before Transformer stages. The constraint is based on the priorthat convolution is better at processing local patterns that are more common in early stages. Thisleads to 4 variants with increasingly more Transformer stages, C-C-C-C, C-C-C-T, C-C-T-T andC-T-T-T, where C and T denote Convolution and Transformer respectively.To systematically study the design choices, we consider two fundamental aspects generalizationcapability and model capacity: For generalization, we are interested in the gap between the trainingloss and the evaluation accuracy. If two models have the same training loss, then the model withhigher evaluation accuracy has better generalization capability, since it can generalize better to unseenevaluation dataset. Generalization capability is particularly important to data ef\ufb01ciency when trainingdata size is limited. For model capacity, we measure the ability to \ufb01t large training datasets.",
+      "token_count": 286
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0014",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 14,
+      "section": "preamble",
+      "text": "Generalization capability is particularly important to data ef\ufb01ciency when trainingdata size is limited. For model capacity, we measure the ability to \ufb01t large training datasets. Whentraining data is abundant and over\ufb01tting is not an issue, the model with higher capacity will achievebetter \ufb01nal performance after reasonable training steps. Note that, since simply increasing the modelsize can lead to higher model capacity, to perform a meaningful comparison, we make sure the modelsizes of the 5 variants are comparable.To compare the generalization and model capacity, we train different variants of hybrid models onImageNet-1K (1.3M) and JFT (>300M) dataset for 300 and 3 epochs respectively, both withoutany regularization or augmentation.",
+      "token_count": 157
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0015",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 15,
+      "section": "preamble",
+      "text": "The training loss and evaluation accuracy on both datasets aresummarized in Figure 1.\u2022 From the ImageNet-1K results, a key observation is that, in terms of generalization capability (i.e.,gap between train and evaluation metrics), we haveC-C-C-C \u2248C-C-C-T \u2265C-C-T-T > C-T-T-T \u226bVITREL.Training lossTraining loss0.50ViTrelCCTTCTTTCCCTCCCCViTrelCCTTCTTTCCCTCCCC5.500.250.125.00Evaluation AccuracyEvaluation Precision@132%70%30%65%28%25k30k35k40k45k50k55k60k65k70k75k80k85k90k95k40k60k80k100k120k140k160k180k200k220k(a) ImageNet-1K(b) JFTParticularly, VITREL is signi\ufb01cantly worse than variants by a large margin, which we conjectureis related to the lack of proper low-level information processing in its aggressive down-samplingStem.",
+      "token_count": 238
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0016",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 16,
+      "section": "preamble",
+      "text": "Among the multi-stage variants, the overall trend is that the more convolution stages themodel has, the smaller the generalization gap is.\u2022 As for model capacity, from the JFT comparison, both the train and evaluation metrics at the endof the training suggest the following ranking:C-C-T-T \u2248C-T-T-T > VITREL > C-C-C-T > C-C-C-C.Importantly, this suggests that simply having more Transformer blocks does NOT necessarilymean higher capacity for visual processing. On one hand, while initially worse, VITREL ultimatelycatch up with the two variants with more MBConv stages, indicating the capacity advantage ofTransformer blocks. On the other hand, both C-C-T-T and C-T-T-T clearly outperforming VITRELsuggest that the ViT stem with an aggressive stride may have lost too much information and hencelimit the model capacity. More interestingly, the fact that C-C-T-T \u2248C-T-T-T indicates the forprocessing low-level information, static local operations like convolution could be as capable asadaptive global attention mechanism, while saving computation and memory usage substantially.Finally, to decide between C-C-T-T and C-T-T-T, we conduct another transferability test3 \u2014 we\ufb01netune the two JFT pre-trained models above on ImageNet-1K for 30 epochs and compare theirtransfer performances.",
+      "token_count": 278
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0017",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 17,
+      "section": "preamble",
+      "text": "From Table 2, it turns out that C-C-T-T achieves a clearly better transferaccuracy than C-T-T-T, despite the same pre-training performance.MetricC-C-T-TC-T-T-TPre-training Precision@1 (JFT)34.4034.36Transfer Accuracy 224x22482.3981.78Transfer Accuracy 384x38484.2384.02Taking generalization, model capacity, transferability and ef\ufb01ciency into consideration, we adapt theC-C-T-T multi-stage layout for CoAtNet. More model details are included in Appendix A.1.3Related WorkConvolutional network building blocks.Convolutional Networks (ConvNets) have been the dom-inating neural architectures for many computer vision tasks. Traditionally, regular convolutions, suchas ResNet blocks [3], are popular in large-scale ConvNets; in contrast, depthwise convolutions [28]are popular in mobile platforms due to its lower computational cost and smaller parameter size [27].Recent works show that an improved inverted residual bottlenecks (MBConv [27, 35]), which isbuilt upon depthwise convolutions, can achieve both high accuracy and better ef\ufb01ciency [5, 19].",
+      "token_count": 256
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0018",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 18,
+      "section": "preamble",
+      "text": "Asdiscussed in Section 2, due to the strong connection between MBConv and Transformer blocks , thispaper mostly employs MBConv as convolution building blocks.3Rigorously speaking, this test examines not only the transferability but also the generalization.Self-attention and Transformers.With the key ingredients of self-attention, Transformers havebeen widely adopted for neural language processing and speech understanding. As an early work,stand-alone self-attention network [34] shows self-attention alone can work well for different visiontasks, though with some practical dif\ufb01culties. Recently, ViT [13] applies a vanilla Transformerto ImageNet classi\ufb01cation, and achieves impressive results after pre-training on a large-scale JFTdataset. However, ViT still largely lags behind state-of-the-art ConvNets when training data is limited.Following that, many recent works have been focused on improving vision Transformers for dataef\ufb01ciency and model ef\ufb01ciency. For a more comprehensive review of vision Transformers, we referreaders to the dedicated surveys [36, 37].Relative attention.Under the general name of relative attention, there have been various variantsin literature [30, 38, 39, 34, 40, 31].",
+      "token_count": 260
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0019",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 19,
+      "section": "preamble",
+      "text": "Generally speaking, we can separate them into two categories:(a) the input-dependent version where the extra relative attention score is a function of the inputstates f(xi, xj, i \u2212j), and (b) the input-independent version f(i \u2212j). The variant in CoAtNetbelongs to the input-independent version, and is similar to the one used in T5 [31], but unlike T5, weneither share the relative attention parameters across layers nor use the bucketing mechanism. Asa bene\ufb01t of the input independence, obtaining f(i \u2212j) for all (i, j) pairs is computationally muchcheaper than the input-dependent version on TPU. In addition, at inference time, this only needs to becomputed once and cached for future use. A recent work [22] also utilizes such an input-independentparameterization, but it restricts the receptive \ufb01eld to a local window.Combining convolution and self-attention.The idea of combining convolution and self-attentionfor vision recognition is not new. A common approach is to augment the ConvNet backbone withexplicit self-attention or non-local modules [9, 10, 11, 12], or to replace certain convolution layerswith standard self-attention [11] or a more \ufb02exible mix of linear attention and convolution [41].",
+      "token_count": 275
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0020",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 20,
+      "section": "preamble",
+      "text": "Whileself-attention usually improves the accuracy, they often come with extra computational cost and henceare often regarded as an add-on to the ConvNets, similar to squeeze-and-excitation [42] module. Incomparison, after the success of ViT and ResNet-ViT [13], another popular line of research starts witha Transformer backbone and tries to incorporate explicit convolution or some desirable properties ofconvolution into the Transformer backbone [25, 24, 23, 22, 21, 43, 44].While our work also belongs to this category, we show that our relative attention instantiation is anatural mixture of depthwise convolution and content-based attention with minimum additional cost.More importantly, starting from the perspectives of generalization and model capacity, we take asystematic approach to the vertical layout design and show how and why different network stagesprefer different types of layers. Therefore, compared to models that simply use an off-the-shelfConvNet as the stem layer, such as ResNet-ViT [13], CoAtNet also scales the Convolution stage(S2) when the overall size increases. On the other hand, compared to models employing localattention [22, 21], CoAtNet consistently uses full attention for S3 & S4 to ensure the model capacity,as S3 occupies the majority of the computation and parameters.4ExperimentsIn this section, we compare CoAtNet with previous results under comparable settings.",
+      "token_count": 292
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0021",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 21,
+      "section": "preamble",
+      "text": "For complete-ness, all the hyper-parameters not mentioned here are included in Appendix A.2.4.1Experiment SettingCoAtNet model family.To compare with existing models of different sizes, we also design afamily of CoAtNet models as summarized in Table 3. Overall, we always double the number ofchannels from S1 to S4, while ensuring the width of the Stem S0 to be smaller or equal to that of S1.Also, for simplicity, when increasing the depth of the network, we only scale the number of blocks inS2 and S3.Evaluation Protocol.Our experiments focus on image classi\ufb01cation. To evaluate the performanceof the model across different data sizes, we utilize three datasets of increasingly larger sizes, namelyImageNet-1K (1.28M images), ImageNet-21K (12.7M images) and JFT (300M images). Followingprevious works, we \ufb01rst pre-train our models on each of the three datasets at resolution 224 for 300, 90and 14 epochs respectively.",
+      "token_count": 222
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0022",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 22,
+      "section": "preamble",
+      "text": "Followingprevious works, we \ufb01rst pre-train our models on each of the three datasets at resolution 224 for 300, 90and 14 epochs respectively. Then, we \ufb01netune the pre-trained models on ImageNet-1K at the desiredStagesSizeCoAtNet-0CoAtNet-1CoAtNet-2CoAtNet-3CoAtNet-4S0-Conv1/2L=2 D=64L=2D=64L=2D=128L=2D=192L=2D=192S1-MbConv1/4L=2 D=96L=2D=96L=2D=128L=2D=192L=2D=192S2-MBConv1/8L=3 D=192L=6D=192L=6D=256L=6D=384L=12 D=384S3-TFMRel1/16L=5 D=384L=14 D=384L=14 D=512L=14 D=768L=28 D=768S4-TFMRel1/32L=2 D=768L=2D=768L=2D=1024L=2D=1536L=2D=1536resolutions for 30 epochs and obtain the corresponding evaluation accuracy.",
+      "token_count": 288
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0023",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 23,
+      "section": "preamble",
+      "text": "One exception is theImageNet-1K performance at resolution 224, which can be directly obtained at the end of pre-training.Note that similar to other models utilizing Transformer blocks, directly evaluating models pre-trainedon ImageNet-1K at a larger resolution without \ufb01netuning usually leads to performance drop. Hence,\ufb01netuning is always employed whenever input resolution changes.Data Augmentation & Regularization.In this work, we only consider two widely used dataaugmentations, namely RandAugment [45] and MixUp [46], and three common techniques, includingstochastic depth [47], label smoothing [48] and weight decay [49], to regularize the model. Intuitively,the speci\ufb01c hyper-parameters of the augmentation and regularization methods depend on model sizeand data scale, where strong regularization is usually applied for larger models and smaller dataset.Under the general principle, a complication under the current paradigm is how to adjust the regular-ization for pre-training and \ufb01netuning as data size can change. Speci\ufb01cally, we have an interestingobservation that if a certain type of augmentation is entirely disabled during pre-training, simplyturning it on during \ufb01ne-tuning would most likely harm the performance rather than improving.We conjecture this could be related to data distribution shift.",
+      "token_count": 268
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0024",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 24,
+      "section": "preamble",
+      "text": "As a result, for certain runs of theproposed model, we deliberately apply RandAugment and stochastic depth of a small degree whenpre-training on the two larger datasets, ImageNet21-K and JFT. Although such regularization canharm the pre-training metrics, this allows more versatile regularization and augmentation during\ufb01netuning, leading to improved down-stream performances.4.2Main ResultsCoAtNet-3CoAtNet88.55 (ViT-H/14 JFT Pre-train)88.56CoAtNet-2CvTImageNet Top-1 Accuracy (%)CoAtNet-1SwinTFMCaiTImageNet Top-1 Accuracy (%)DeepViTEffNetV2CvTT2T-ViTSwinTFMCoAtNet-0DeiTHaloNetViT05101520253035FLOPs (Billions)050100150200250300Params (Millions)ImageNet-1KThe experiment results with only the ImageNet-1K dataset are shown in Table 4.Under similar conditions, the proposed CoAtNet models not only outperform ViT variants, but alsomatch the best convolution-only architectures, i.e., Ef\ufb01cientNet-V2 and NFNets. Additionally, wealso visualize the all results at resolution 224x224 in Fig. 2.",
+      "token_count": 278
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0025",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 25,
+      "section": "preamble",
+      "text": "Additionally, wealso visualize the all results at resolution 224x224 in Fig. 2. As we can see, CoAtNet scales muchbetter than previous model with attention modules.ModelsEval Size#Params#FLOPsImageNet Top-1 Accuracy1K only21K+1KEf\ufb01cientNet-B7600266M37B84.7-Ef\ufb01cientNetV2-L4802121M53B85.786.8NFNet-F34162255M114.8B85.7-NFNet-F55442377M289.8B86.0-Conv OnlyDeiT-B384286M55.4B83.1-ViT-L/163842304M190.7B-85.3CaiT-S-36384268M48.0B85.0-DeepViT-L224255M12.5B83.1-ViT-Stem TFMSwin-B384288M47.0B84.286.0Swin-L3842197M103.9B-86.4Multi-stage TFMBotNet-T7384275.1M45.8B84.7-LambdaResNet-4203202--84.8-T2T-ViT-24224264.1M15.0B82.6-CvT-21384232M24.9B83.3-CvT-W243842277M193.2B-87.7Conv+TFMCoAtNet-0224225M4.2B81.6-CoAtNet-1224242M8.4B83.3-CoAtNet-2224275M15.7B84.187.1CoAtNet-32242168M34.7B84.587.6CoAtNet-0384225M13.4B83.9-CoAtNet-1384242M27.4B85.1-CoAtNet-2384275M49.8B85.787.1CoAtNet-33842168M107.4B85.887.6CoAtNet-43842275M189.5B-87.9+ PT-RA3842275M189.5B-88.3+ PT-RA-E1503842275M189.5B-88.4Conv+TFM(ours)CoAtNet-2512275M96.7B85.987.3CoAtNet-35122168M203.1B86.087.9CoAtNet-45122275M360.9B-88.1+ PT-RA5122275M360.9B-88.4+ PT-RA-E1505122275M360.9B-88.56ImageNet-21KAs we can see from Table 4 and Fig. 3, when ImageNet-21K is used for pre-training, the advantage of CoAtNet becomes more obvious, substantially outperforming all previousmodels.",
+      "token_count": 626
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0026",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 26,
+      "section": "preamble",
+      "text": "Notably, the best CoAtNet variant achieves a top-1 accuracy of 88.56%, matching the ViT-H/14 performance of 88.55%, which requires pre-training the 2.3x larger ViT model on a 23x largerproprietary weakly labeled dataset (JFT) for 2.2x more steps. This marks a dramatic improvement inboth data ef\ufb01ciency and computation ef\ufb01ciency.JFTFinally, in Table 5, we further evaluate CoAtNet under the large-scale data regime with JFT-300M and JFT-3B. Encouragingly, our CoAtNet-4 can almost match the best previous performancewith JFT-300M set by NFNet-F4+, while being 2x more ef\ufb01cient in terms of both TPU trainingtime and parameter count.",
+      "token_count": 181
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0027",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 27,
+      "section": "preamble",
+      "text": "When we scale up the model to consume similar training resource asNFNet-F4+, CoAtNet-5 reaches 89.77% on top-1 accuracy, outperforming previous results undercomparable settings.Moreover, as we further push the training resource towards the level used by ViT-G/14 and utilize thesame JFT-3B dataset of an even larger size [26], with over 4x less computation, CoAtNet-6 is able toModelsEval Size#Params#FLOPsTPUv3-core-daysTop-1 AccuracyResNet + ViT-L/163842330M--87.12ViT-L/165122307M364B0.68K87.76ViT-H/145182632M1021B2.5K88.55NFNet-F4+5122527M367B1.86K89.2CoAtNet-3\u20203842168M114B0.58K88.52CoAtNet-3\u20205122168M214B0.58K88.81CoAtNet-45122275M361B0.95K89.11CoAtNet-55122688M812B1.82K89.77ViT-G/1451821.84B5160B>30K\u22c490.45CoAtNet-651221.47B1521B6.6K90.45CoAtNet-751222.44B2586B20.1K90.88match the performance of ViT-G/14 of 90.45%, and with 1.5x less computation, CoAtNet-7 achieves89.77% on top-1 accuracy 90.88%, achieving the new state-of-the-art performance.4.3Ablation StudiesIn this section, we will ablate our design choices for CoAtNet.Firstly, we study the importance of the relative attention from combining convolution and attentioninto a single computation unit.",
+      "token_count": 414
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0028",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 28,
+      "section": "preamble",
+      "text": "Speci\ufb01cally, we compare two models, one with the relative attentionand the other without, under both the ImageNet-1K alone and ImageNet-21K transfer setting. As wecan see from Table 6, when only the ImageNet-1K is used, relative attention clearly outperforms thestandard attention, indicating a better generalization. In addition, under the ImageNet-21K transfersetting, the relative attention variant achieves a substantially better transfer accuracy, despite theirvery close pre-training performances.",
+      "token_count": 108
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0029",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 29,
+      "section": "preamble",
+      "text": "In addition, under the ImageNet-21K transfersetting, the relative attention variant achieves a substantially better transfer accuracy, despite theirvery close pre-training performances. This suggests the main advantage of relative attention in visualprocessing is not in higher capacity but in better generalization.ImageNet-1KAccuracy (2242)84.183.8Accuracy (3842)85.785.3ImageNet-21K\u21d2ImageNet-1KPre-train Precision@1 (2242)53.052.8Finetune Accuracy (3842)87.987.4V0: CoAtNet-2[2, 2, 6, 14, 2]84.1V1: S2 \u21d0S3[2, 2, 2, 18, 2]83.4V2: S2 \u21d2S3[2, 2, 8, 12, 2]84.0ImageNet-1KImageNet-21K\u21d2ImageNet-1KV0: CoAtNet-3[2, 2, 6, 14, 2]53.0 \u219287.6V1: S2 \u21d0S3[2, 2, 2, 18, 2]53.0 \u219287.4Secondly, as S2 with MBConv blocks and S3 with relative Transformer blocks occupy most of thecomputation of the CoAtNet, a question to ask is how to split the computation between S2 (MBConv)and S3 (Transformer) to achieve a good performance.",
+      "token_count": 334
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0030",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 30,
+      "section": "preamble",
+      "text": "In practice, it boils down to deciding thenumber of blocks to have in each stage, which we will refer to as \u201clayout\u201d design. For this purpose,we compare a few different layouts that we experimented with in Table 7.CoAtNet-2224284.1Head size: 32 \u219264224283.9Norm type: BN \u2192LN224284.1ImageNet-1KImageNet-21K\u21d2ImageNet-1KCoAtNet-3384287.9Norm type: BN \u2192LN384287.8\u2022 If we keep the total number of blocks in S2 and S3 \ufb01xed and vary the number in each stage, weobserve that V0 is a sweet spot between V1 and V2. Basically, having more Transformer blocks inS3 generally leads to better performance until the number of MBConv blocks in S2 is too small togeneralize well.\u2022 To further evaluate whether the sweet spot also holds in the transfer setting, where a highercapacity is often regarded more important, we further compare V0 and V1 under the ImageNet-21K transferring to ImageNet-1K setup. Interestingly, despite that V1 and V0 have the sameperformance during ImageNet-21K pre-training, the transfer accuracy of V1 clearly falls behindV0.",
+      "token_count": 272
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0031",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 31,
+      "section": "preamble",
+      "text": "Interestingly, despite that V1 and V0 have the sameperformance during ImageNet-21K pre-training, the transfer accuracy of V1 clearly falls behindV0. Again, this suggests the importance of convolution in achieving good transferability andgeneralization.Lastly, we study two choices of model details, namely the dimension of each attention (default to32) head as well as the type of normalization (default to BatchNorm) used in MBConv blocks. FromTable 8, we can see increasing head size from 32 to 64 can slightly hurt performance, though itactually improves the TPU speed by a signi\ufb01cant amount. In practice, this will be a quality-speedtrade-off one can make. On the other hand, BatchNorm and LayerNorm have almost the sameperformance, while BatchNorm is 10 - 20% faster on TPU depending on the per-core batch size.5ConclusionIn this paper, we systematically study the properties of convolutions and Transformers, which leadsto a principled way to combine them into a new family of models named CoAtNet. Extensiveexperiments show that CoAtNet enjoys both good generalization like ConvNets and superior modelcapacity like Transformers, achieving state-of-the-art performances under different data sizes andcomputation budgets.Note that this paper currently focuses on ImageNet classi\ufb01cation for model development. However,we believe our approach is applicable to broader applications like object detection and semanticsegmentation.",
+      "token_count": 298
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0032",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 32,
+      "section": "preamble",
+      "text": "However,we believe our approach is applicable to broader applications like object detection and semanticsegmentation. We will leave them for future work.References[1] Alex Krizhevsky, Ilya Sutskever, and Geoffrey E Hinton. Imagenet classi\ufb01cation with deepconvolutional neural networks. In Advances in Neural Information Processing Systems, pages1097\u20131105, 2012.[2] Karen Simonyan and Andrew Zisserman. Very deep convolutional networks for large-scaleimage recognition. In ICLR, 2015.[3] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for imagerecognition. In CVPR, 2016.[4] Christian Szegedy, Wei Liu, Yangqing Jia, Pierre Sermanet, Scott Reed, Dragomir Anguelov,Dumitru Erhan, Vincent Vanhoucke, and Andrew Rabinovich. Going deeper with convolutions.In Proceedings of the IEEE conference on computer vision and pattern recognition, pages 1\u20139,2015.[5] Mingxing Tan and Quoc V. Le. Ef\ufb01cientnet: Rethinking model scaling for convolutional neuralnetworks.",
+      "token_count": 258
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0033",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 33,
+      "section": "preamble",
+      "text": "Le. Ef\ufb01cientnet: Rethinking model scaling for convolutional neuralnetworks. ICML, 2019.[6] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez,Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. arXiv preprint arXiv:1706.03762,2017.[7] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: Pre-training ofdeep bidirectional transformers for language understanding. arXiv preprint arXiv:1810.04805,2018.[8] Tom B Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal,Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al. Language models arefew-shot learners. arXiv preprint arXiv:2005.14165, 2020.[9] Xiaolong Wang, Ross Girshick, Abhinav Gupta, and Kaiming He.",
+      "token_count": 253
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0034",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 34,
+      "section": "preamble",
+      "text": "Language models arefew-shot learners. arXiv preprint arXiv:2005.14165, 2020.[9] Xiaolong Wang, Ross Girshick, Abhinav Gupta, and Kaiming He. Non-local neural networks.In Proceedings of the IEEE conference on computer vision and pattern recognition, pages7794\u20137803, 2018.[10] Irwan Bello, Barret Zoph, Ashish Vaswani, Jonathon Shlens, and Quoc V Le. Attentionaugmented convolutional networks. In Proceedings of the IEEE/CVF International Conferenceon Computer Vision, pages 3286\u20133295, 2019.[11] Aravind Srinivas, Tsung-Yi Lin, Niki Parmar, Jonathon Shlens, Pieter Abbeel, and AshishVaswani. Bottleneck transformers for visual recognition. arXiv preprint arXiv:2101.11605,2021.[12] Zhuoran Shen, Mingyuan Zhang, Haiyu Zhao, Shuai Yi, and Hongsheng Li. Ef\ufb01cient attention:Attention with linear complexities.",
+      "token_count": 240
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0035",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 35,
+      "section": "preamble",
+      "text": "Ef\ufb01cient attention:Attention with linear complexities. In Proceedings of the IEEE/CVF Winter Conference onApplications of Computer Vision, pages 3531\u20133539, 2021.[13] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai,Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, et al.An image is worth 16x16 words: Transformers for image recognition at scale. arXiv preprintarXiv:2010.11929, 2020.[14] Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li Fei-Fei. Imagenet: A large-scale hierarchical image database. In 2009 IEEE conference on computer vision and patternrecognition, pages 248\u2013255. Ieee, 2009.[15] Chen Sun, Abhinav Shrivastava, Saurabh Singh, and Abhinav Gupta. Revisiting unreasonableeffectiveness of data in deep learning era. In Proceedings of the IEEE international conferenceon computer vision, pages 843\u2013852, 2017.[16] Hugo Touvron, Matthieu Cord, Matthijs Douze, Francisco Massa, Alexandre Sablayrolles, andHerv\u00e9 J\u00e9gou.",
+      "token_count": 293
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0036",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 36,
+      "section": "preamble",
+      "text": "Training data-ef\ufb01cient image transformers & distillation through attention. arXivpreprint arXiv:2012.12877, 2020.[17] Hugo Touvron, Matthieu Cord, Alexandre Sablayrolles, Gabriel Synnaeve, and Herv\u00e9 J\u00e9gou.Going deeper with image transformers. arXiv preprint arXiv:2103.17239, 2021.[18] Daquan Zhou, Bingyi Kang, Xiaojie Jin, Linjie Yang, Xiaochen Lian, Qibin Hou, and JiashiFeng. Deepvit: Towards deeper vision transformer. arXiv preprint arXiv:2103.11886, 2021.[19] Mingxing Tan and Quoc V Le. Ef\ufb01cientnetv2: Smaller models and faster training. ICML, 2021.[20] Andrew Brock, Soham De, Samuel L Smith, and Karen Simonyan. High-performance large-scale image recognition without normalization. arXiv preprint arXiv:2102.06171, 2021.[21] Ashish Vaswani, Prajit Ramachandran, Aravind Srinivas, Niki Parmar, Blake Hechtman, andJonathon Shlens.",
+      "token_count": 269
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0037",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 37,
+      "section": "preamble",
+      "text": "Scaling local self-attention for parameter ef\ufb01cient visual backbones. arXivpreprint arXiv:2103.12731, 2021.[22] Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei, Zheng Zhang, Stephen Lin, and BainingGuo. Swin transformer: Hierarchical vision transformer using shifted windows. arXiv preprintarXiv:2103.14030, 2021.[23] Haiping Wu, Bin Xiao, Noel Codella, Mengchen Liu, Xiyang Dai, Lu Yuan, and Lei Zhang.Cvt: Introducing convolutions to vision transformers. arXiv preprint arXiv:2103.15808, 2021.[24] Ben Graham, Alaaeldin El-Nouby, Hugo Touvron, Pierre Stock, Armand Joulin, Herv\u00e9 J\u00e9gou,and Matthijs Douze. Levit: a vision transformer in convnet\u2019s clothing for faster inference. arXivpreprint arXiv:2104.01136, 2021.[25] Li Yuan, Yunpeng Chen, Tao Wang, Weihao Yu, Yujun Shi, Francis EH Tay, Jiashi Feng, andShuicheng Yan.",
+      "token_count": 267
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0038",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 38,
+      "section": "preamble",
+      "text": "Tokens-to-token vit: Training vision transformers from scratch on imagenet.arXiv preprint arXiv:2101.11986, 2021.[26] Xiaohua Zhai, Alexander Kolesnikov, Neil Houlsby, and Lucas Beyer. Scaling vision transform-ers. arXiv preprint arXiv:2106.04560, 2021.[27] Mark Sandler, Andrew Howard, Menglong Zhu, Andrey Zhmoginov, and Liang-Chieh Chen.Mobilenetv2: Inverted residuals and linear bottlenecks. In Proceedings of the IEEE conferenceon computer vision and pattern recognition, pages 4510\u20134520, 2018.[28] Laurent Sifre. Rigid-motion scattering for image classi\ufb01cation. Ph.D. thesis section 6.2, 2014.[29] Mirgahney Mohamed, Gabriele Cesa, Taco S Cohen, and Max Welling. A data and computeef\ufb01cient design for limited-resources deep learning. arXiv preprint arXiv:2004.09691, 2020.[30] Peter Shaw, Jakob Uszkoreit, and Ashish Vaswani.",
+      "token_count": 259
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0039",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 39,
+      "section": "preamble",
+      "text": "Self-attention with relative position repre-sentations. arXiv preprint arXiv:1803.02155, 2018.[31] Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena,Yanqi Zhou, Wei Li, and Peter J Liu. Exploring the limits of transfer learning with a uni\ufb01edtext-to-text transformer. arXiv preprint arXiv:1910.10683, 2019.[32] Angelos Katharopoulos, Apoorv Vyas, Nikolaos Pappas, and Fran\u00e7ois Fleuret. Transformersare rnns: Fast autoregressive transformers with linear attention. In International Conference onMachine Learning, pages 5156\u20135165. PMLR, 2020.[33] Krzysztof Choromanski, Valerii Likhosherstov, David Dohan, Xingyou Song, Andreea Gane,Tamas Sarlos, Peter Hawkins, Jared Davis, Afroz Mohiuddin, Lukasz Kaiser, et al. Rethinkingattention with performers. arXiv preprint arXiv:2009.14794, 2020.[34] Prajit Ramachandran, Niki Parmar, Ashish Vaswani, Irwan Bello, Anselm Levskaya, andJonathon Shlens.",
+      "token_count": 298
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0040",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 40,
+      "section": "preamble",
+      "text": "Stand-alone self-attention in vision models. arXiv preprint arXiv:1906.05909,2019.[35] Mingxing Tan, Bo Chen, Ruoming Pang, Vijay Vasudevan, Mark Sandler, Andrew Howard, andQuoc V Le. Mnasnet: Platform-aware neural architecture search for mobile. In Proceedingsof the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 2820\u20132828,2019.[36] Kai Han, Yunhe Wang, Hanting Chen, Xinghao Chen, Jianyuan Guo, Zhenhua Liu, YehuiTang, An Xiao, Chunjing Xu, Yixing Xu, et al. A survey on visual transformer. arXiv preprintarXiv:2012.12556, 2020.[37] Salman Khan, Muzammal Naseer, Munawar Hayat, Syed Waqas Zamir, Fahad Shahbaz Khan,and Mubarak Shah. Transformers in vision: A survey. arXiv preprint arXiv:2101.01169, 2021.[38] Cheng-Zhi Anna Huang, Ashish Vaswani, Jakob Uszkoreit, Noam Shazeer, Ian Simon, CurtisHawthorne, Andrew M Dai, Matthew D Hoffman, Monica Dinculescu, and Douglas Eck.",
+      "token_count": 295
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0041",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 41,
+      "section": "preamble",
+      "text": "Musictransformer. arXiv preprint arXiv:1809.04281, 2018.[39] Zihang Dai, Zhilin Yang, Yiming Yang, Jaime Carbonell, Quoc V Le, and Ruslan Salakhutdinov.Transformer-xl: Attentive language models beyond a \ufb01xed-length context. arXiv preprintarXiv:1901.02860, 2019.[40] Yao-Hung Hubert Tsai, Shaojie Bai, Makoto Yamada, Louis-Philippe Morency, and RuslanSalakhutdinov. Transformer dissection: A uni\ufb01ed understanding of transformer\u2019s attention viathe lens of kernel. arXiv preprint arXiv:1908.11775, 2019.[41] Irwan Bello. Lambdanetworks: Modeling long-range interactions without attention. arXivconference on computer vision and pattern recognition, pages 7132\u20137141, 2018.[43] Kun Yuan, Shaopeng Guo, Ziwei Liu, Aojun Zhou, Fengwei Yu, and Wei Wu.",
+      "token_count": 237
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0042",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 42,
+      "section": "preamble",
+      "text": "Incorporatingconvolution designs into visual transformers. arXiv preprint arXiv:2103.11816, 2021.[44] Wenhai Wang, Enze Xie, Xiang Li, Deng-Ping Fan, Kaitao Song, Ding Liang, Tong Lu, PingLuo, and Ling Shao. Pyramid vision transformer: A versatile backbone for dense predictionwithout convolutions. arXiv preprint arXiv:2102.12122, 2021.[45] Ekin D Cubuk, Barret Zoph, Jonathon Shlens, and Quoc V Le. Randaugment: Practicalautomated data augmentation with a reduced search space. In Proceedings of the IEEE/CVFConference on Computer Vision and Pattern Recognition Workshops, pages 702\u2013703, 2020.[46] Hongyi Zhang, Moustapha Cisse, Yann N Dauphin, and David Lopez-Paz. mixup: Beyondempirical risk minimization. arXiv preprint arXiv:1710.09412, 2017.[47] Gao Huang, Yu Sun, Zhuang Liu, Daniel Sedra, and Kilian Q Weinberger. Deep networks withstochastic depth. In European conference on computer vision, pages 646\u2013661.",
+      "token_count": 271
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0043",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 43,
+      "section": "preamble",
+      "text": "Deep networks withstochastic depth. In European conference on computer vision, pages 646\u2013661. Springer, 2016.[48] Christian Szegedy, Vincent Vanhoucke, Sergey Ioffe, Jon Shlens, and Zbigniew Wojna. Re-thinking the inception architecture for computer vision. In Proceedings of the IEEE conferenceon computer vision and pattern recognition, pages 2818\u20132826, 2016.[49] Ilya Loshchilov and Frank Hutter. Decoupled weight decay regularization. arXiv preprintnetworks. In European conference on computer vision, pages 630\u2013645. Springer, 2016.[51] Dan Hendrycks and Kevin Gimpel.Gaussian error linear units (gelus).arXiv preprintarXiv:1606.08415, 2016.[52] Zihang Dai, Guokun Lai, Yiming Yang, and Quoc V Le.",
+      "token_count": 200
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0044",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 44,
+      "section": "preamble",
+      "text": "Funnel-transformer: Filtering outsequential redundancy for ef\ufb01cient language processing. arXiv preprint arXiv:2006.03236,2020.AAppendixA.1Model DetailsFirst of all, the overview of CoAtNet is illustrated in Fig. 4.224 x 224Conv 3x3(S=2)Conv 3x3Conv 1x1DConv 3x3(E=4)Conv 1x1Conv 1x1DConv 3x3(E=4)Conv 1x1Rel-AttentionFFN (E=4)Rel-AttentionFFN (E=4)Global PoolOutputInput( 7 x 7 )S0: Stem stage( 112 x 112 )( 28 x 28 )S1: Repeat L1 times( 56 x 56 )S2: Repeat L2 timesS3: Repeat L3 times( 14 x 14 )S4: Repeat L4 times2D Relative AttentionTo implement the pre-norm version of relative attention in Eqn. 3 for 2Dimages of size [H\u00d7W], for each head, we create a trainable parameter P of size [(2H\u22121)\u00d7(2W\u22121)],as the maximum distance is 2H \u22121 and 2W \u22121 respectively.",
+      "token_count": 284
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0045",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 45,
+      "section": "preamble",
+      "text": "Then, for two spatial locations(i, j) and (i\u2032, j\u2032), the corresponding relative bias is Pi\u2212i\u2032+H,j\u2212j\u2032+W under 1-based indexing. Forimplementation, we need to index H2W 2 elements from the [(2H \u22121)\u00d7(2W \u22121)] matrix. On TPU,we utilize two einsums, along the height and width axis respectively, to index the relative bias withcomplexity O(HW(H + W)), which is strictly subsumed by the O(H2W 2D) attention complexity.On GPUs, the indexing can be done more ef\ufb01ciently with gather, which only requires memoryaccess.",
+      "token_count": 146
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0046",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 46,
+      "section": "preamble",
+      "text": "Note that, at inference time, indexing the H2W 2 elements from the [(2H \u22121) \u00d7 (2W \u22121)]matrix can be pre-computed and cached to further increase the throughput.When \ufb01netuned on a larger resolution, we simply use bi-linear interpolation to increase the size[(2H \u22121) \u00d7 (2W \u22121)] to the desired size [(2H\u2032 \u22121) \u00d7 (2W \u2032 \u22121)] for any H\u2032 > H and W \u2032 > W.Pre-ActivationTo promote homogeneity in the model architecture, we consistently use pre-activation structure [50] for both the MBConv and the Transformer block, i.e.,x \u2190x + Module (Norm(x)) ,where Module denotes the MBConv, Self-Attention or FFN module, while Norm corresponds toBatchNorm for MBConv and LayerNorm for Self-Attention and FFN. We have experimented withusing LayerNorm in the MBConv block, which achieves the same performance while being signif-icantly slower on our accelerator (TPU). In general, we recommend whichever is faster on yourdevice.",
+      "token_count": 233
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0047",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 47,
+      "section": "preamble",
+      "text": "We have experimented withusing LayerNorm in the MBConv block, which achieves the same performance while being signif-icantly slower on our accelerator (TPU). In general, we recommend whichever is faster on yourdevice. Following the same spirit, Gaussian Error Linear Units (GELUs) [51] is used as the activationfunction in both the MBConv blocks and Transformer blocks.Down-SamplingFor the \ufb01rst block inside each stage from S1 to S4, down-sampling is performedindependently for the residual branch and the identity branch. Speci\ufb01cally, for the Transformer block,the standard max pooling of stride 2 is directly applied to the input states of both branches of theself-attention module, similar to Funnel Transformer [52]. Also, a channel projection is applied tothe identity branch to enlarge the hidden size. Hence, the down-sampling self-attention module canbe expressed asx \u2190Proj(Pool(x)) + Attention (Pool(Norm(x))) .(4)As for the MBConv block, the down-sampling in the residual branch is instead achieved by using astride-2 convolution to the normalized inputs, i.e.,x \u2190Proj(Pool(x)) + Conv (DepthConv (Conv (Norm(x), stride = 2)))) .(5)This is different from the standard MBConv where the down-sampling is done by applying stride-2 depthwise convolution to the inverted bottleneck hidden states.",
+      "token_count": 297
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0048",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 48,
+      "section": "preamble",
+      "text": "We later found using stride-2depthwise convolution is helpful but slower when model is small but not so much when model scales,as shown in Table 9. Hence, if not mentioned otherwise, numbers reported in the main text usesthe down-sampling implementation in Eqn. (5).",
+      "token_count": 60
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0049",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 49,
+      "section": "preamble",
+      "text": "Hence, if not mentioned otherwise, numbers reported in the main text usesthe down-sampling implementation in Eqn. (5). In practice, this could be yet another quality-speedtrade-off one can tweak for smaller models.ModelsEval Size#Params#FLOPsImageNet Top-1 AccuracyCoAtNet-0224225M4.2B81.6Strided DConv224225M4.6B82.0CoAtNet-1224242M8.4B83.3Strided DConv224242M8.8B83.5CoAtNet-2224275M15.7B84.1Strided DConv224275M16.6B84.1Classi\ufb01cation headInstead of adding an additional <cls> token as in ViT to perform classi\ufb01cation,we apply global average pooling to the last-stage output to get the representation for simplicity.A.2Hyper-ParametersImageNet-1KImageNet-21KJFTPre-Training FinetuningPre-Training FinetuningPre-TrainingFinetuning(CoAtNet-0/1/2/3)(CoAtNet-2/3/4)(CoAtNet-3/4/5)Hyper-parameterStochastic depth rate0.2 / 0.3 / 0.5 / 0.70.3 / 0.5 / 0.70.0 / 0.1 / 0.00.1 / 0.3 / 0.2Center cropTrueFalseTrueFalseTrueFalseRandAugment2, 152, 15\u22c4None / None / 2, 5\u20202, 52, 5Mixup alpha0.80.8NoneNoneNoneNoneLoss typeSoftmaxSoftmaxSigmoidSoftmaxSigmoidSoftmaxLabel smoothing0.10.10.00010.10.00010.1Train epochs3003090301430Train batch size4096512409610244096512Optimizer typeAdamWAdamWAdamWAdamWAdamWAdamWPeak learning rate1e-35e-51e-35e-51e-3 / 5e-4 / 5e-45e-5Min learning rate1e-55e-51e-55e-51e-55e-5Warm-up10K stepsNone5 epochsNone20K stepsNoneLR decay scheduleCosineNoneLinearNoneLinearNoneWeight decay rate0.051e-80.011e-80.011e-8Gradient clip1.01.01.01.01.01.0EMA decay rateNone0.9999None0.9999None0.9999The hyper-parameters used for the main experiments presented in Section 4 are summarized in Table10.The model size of",
+      "token_count": 587
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0050",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 50,
+      "section": "preamble",
+      "text": "Different fromthe standard CoAtNet models in Table 3, we set the size of each attention head to 64 rather than 32for CoAtNet-5, as this achieves a better speed-performance trade-off as discussed in Section 4.3.S0-Conv1/2L=2D=192S1-MbConv1/4L=2D=256S2-MBConv1/8L=12D=512S3-TFMRel1/16L=28D=1280S4-TFMRel1/32L=2D=2048For CoAtNet-6 and CoAtNet-7, to reduce the memory consumption, we move 2/3 of the MBConvblocks of S2 into S3 and double its hidden dimension. While this modi\ufb01cation does not change thecomplexity in terms of FLOPs, this will reduce the activation related memory usage of these MBConvblocks by half, which enables us to build a larger model. With this adjustment, the S3 becomes astage of mixed block types and hidden dimensions. In addition, we increase the attention head size to128 further to boost the speed-performance trade-off.",
+      "token_count": 248
+    },
+    {
+      "chunk_id": "2106.04803_chunk_0051",
+      "arxiv_id": "2106.04803",
+      "chunk_index": 51,
+      "section": "preamble",
+      "text": "With this adjustment, the S3 becomes astage of mixed block types and hidden dimensions. In addition, we increase the attention head size to128 further to boost the speed-performance trade-off. The speci\ufb01c sizes are summarized in Table 12.Basically, CoAtNet-6 and CoAtNet-7 share the same depth but differ in width.S0-Conv1/2L=2D=192L=2D=192S1-MbConv1/4L=2D=192L=2D=256S2-MBConv1/8L=4D=384L=4D=512S3-MBConv1/16L=8D=768L=8D=1024S3-TFMRelL=42D=1536L=42D=2048S4-TFMRel1/32L=2D=2048L=2D=3072A.3Complete ComparisonModelsEval Size#Params#FLOPsTop-1 AccuracyResNet-RS-152256287M31B83.0ResNet-RS-4203202192M128B84.4NFNet-F0256272M12.4B83.6NFNet-F13202133M35.5B84.7NFNet-F23522194M62.6B85.1NFNet-F34162255M114.8B85.7NFNet-F45122316M215.2B85.9NFNet-F55442377M289.8B86.0Conv OnlyENetV2-S384224M8.8B83.9ENetV2-M480255M24B85.1ENetV2-L4802121M53B85.7DeiT-S224222M4.6B79.8DeiT-B224286M17.5B81.8DeiT-B384286M55.4B83.1CaiT-S-24224246.9M9.4B82.7CaiT-S-36224268.2M13.9B83.3CaiT-M-242242185.9M36.0B83.4CaiT-S-24384246.9M32.2B84.3CaiT-S-36384268M48.0B85.0CaiT-M-243842185.9M116.1B84.5ViT-Stem TFM OnlyDeepViT-S224227M6.2B82.3DeepViT-L224255M12.5B83.1PVT-Small224224.5M3.8B79.8PVT-Medium224244.2M6.7B81.2PVT-Large224261.5M9.8B81.7Multi-Stage TFM OnlySwin-T224229M4.5B81.3Swin-S224250M8.7B83.0Swin-B224288M15.4B83.3Swin-B384288M47.0B84.2BotNet-T7384275.1M45.80B84.7LambdaResNet-4203202--84.8T2T-ViT-14224221.5M6.1B81.7T2T-ViT-19224239.2M9.8B82.2T2T-ViT-24224264.1M15.0B82.6Multi-Stage Conv+TFMCvT-13224220M4.5B81.6CvT-21224232M7.1B82.5CvT-13384220M16.3B83.0CvT-21384232M24.9B83.3CoAtNet-0224225M4.2B81.6CoAtNet-1224242M8.4B83.3CoAtNet-2224275M15.7B84.1CoAtNet-32242168M34.7B84.5ProposedMulti-Stage Conv+TFMCoAtNet-038",
+      "token_count": 880
+    }
+  ]
+}

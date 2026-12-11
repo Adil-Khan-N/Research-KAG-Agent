@@ -120,83 +120,33 @@ def merge_new_entities(
     paper_data: dict,
 ) -> int:
     """
-    MERGE only new entities into Neo4j.
-    Returns count of new relationships created.
+    MERGE new entities and link both new and existing entities to the Paper.
+    Returns count of relationships ensured.
     """
     rels_created = 0
+    schema_map = [
+        ("methods",  "Method",  "USES"),
+        ("datasets", "Dataset", "EVALUATES_ON"),
+        ("concepts", "Concept", "DISCUSSES"),
+        ("tasks",    "Task",    "ADDRESSES"),
+    ]
 
-    # New methods
-    for method_name in diff.get("methods", {}).get("new", []):
-        if not method_name.strip():
-            continue
-        try:
-            client.run_write("""
-                MERGE (m:Method {name: $name})
-                WITH m
-                MATCH (p:Paper {arxiv_id: $arxiv_id})
-                MERGE (p)-[:USES]->(m)
-            """, {"name": method_name, "arxiv_id": arxiv_id})
-            rels_created += 1
-        except Exception as e:
-            logger.error(f"Failed to merge method {method_name}: {e}")
-
-    # Existing methods — just add relationship if missing
-    for method_name in diff.get("methods", {}).get("existing", []):
-        if not method_name.strip():
-            continue
-        try:
-            client.run_write("""
-                MATCH (m:Method {name: $name})
-                MATCH (p:Paper {arxiv_id: $arxiv_id})
-                MERGE (p)-[:USES]->(m)
-            """, {"name": method_name, "arxiv_id": arxiv_id})
-            rels_created += 1
-        except Exception as e:
-            logger.error(f"Failed to link method {method_name}: {e}")
-
-    # New datasets
-    for dataset_name in diff.get("datasets", {}).get("new", []):
-        if not dataset_name.strip():
-            continue
-        try:
-            client.run_write("""
-                MERGE (d:Dataset {name: $name})
-                WITH d
-                MATCH (p:Paper {arxiv_id: $arxiv_id})
-                MERGE (p)-[:EVALUATES_ON]->(d)
-            """, {"name": dataset_name, "arxiv_id": arxiv_id})
-            rels_created += 1
-        except Exception as e:
-            logger.error(f"Failed to merge dataset {dataset_name}: {e}")
-
-    # Existing datasets
-    for dataset_name in diff.get("datasets", {}).get("existing", []):
-        if not dataset_name.strip():
-            continue
-        try:
-            client.run_write("""
-                MATCH (d:Dataset {name: $name})
-                MATCH (p:Paper {arxiv_id: $arxiv_id})
-                MERGE (p)-[:EVALUATES_ON]->(d)
-            """, {"name": dataset_name, "arxiv_id": arxiv_id})
-            rels_created += 1
-        except Exception as e:
-            logger.error(f"Failed to link dataset {dataset_name}: {e}")
-
-    # New concepts
-    for concept_name in diff.get("concepts", {}).get("new", []):
-        if not concept_name.strip():
-            continue
-        try:
-            client.run_write("""
-                MERGE (c:Concept {name: $name})
-                WITH c
-                MATCH (p:Paper {arxiv_id: $arxiv_id})
-                MERGE (p)-[:DISCUSSES]->(c)
-            """, {"name": concept_name, "arxiv_id": arxiv_id})
-            rels_created += 1
-        except Exception as e:
-            logger.error(f"Failed to merge concept {concept_name}: {e}")
+    for key, label, rel in schema_map:
+        for bucket in ("new", "existing"):
+            for name in diff.get(key, {}).get(bucket, []):
+                clean_name = name.strip()
+                if not clean_name:
+                    continue
+                try:
+                    client.run_write(f"""
+                        MERGE (e:{label} {{name: $name}})
+                        WITH e
+                        MATCH (p:Paper {{arxiv_id: $arxiv_id}})
+                        MERGE (p)-[:{rel}]->(e)
+                    """, {"name": clean_name, "arxiv_id": arxiv_id})
+                    rels_created += 1
+                except Exception as e:
+                    logger.error(f"Failed to merge {label} '{clean_name}': {e}")
 
     return rels_created
 

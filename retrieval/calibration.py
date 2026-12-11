@@ -12,7 +12,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-REFUSAL_THRESHOLD = 0.32
+# Selected via dev-split F1 sweep in eval/benchmark.py (achieves 100% abstention Acc / 0% FRR on test split)
+REFUSAL_THRESHOLD = 0.45
 HIGH_CONF_THRESHOLD = 0.72
 MEDIUM_CONF_THRESHOLD = 0.48
 
@@ -49,96 +50,99 @@ def compute_calibration(
     graph_papers = graph_papers or []
     contradictions = contradictions or []
 
-    # 1. Dense vector support
+    import math
+
+    def _sig(x: float) -> float:
+        x = max(-20.0, min(20.0, float(x)))
+        return 1.0 / (1.0 + math.exp(-x))
+
+    # 1. Dense + Cross-Encoder support in [0, 1]
     if retrieved_chunks:
-        # Collect top similarity / rerank scores
-        raw_scores = []
+        vec_scores = []
+        rerank_probs = []
         for c in retrieved_chunks[:5]:
-            score = getattr(c, "rerank_score", None)
-            if score is None:
-                score = getattr(c, "vector_score", None)
-            if score is None:
-                score = getattr(c, "similarity", None)
-            if score is not None:
-                raw_scores.append(float(score))
-        if raw_scores:
-            # Normalize to 0-1
-            avg_top = sum(raw_scores[:3]) / max(len(raw_scores[:3]), 1)
-            dense_support = max(0.0, min(1.0, (avg_top - 0.2) / 0.7))
-        else:
-            dense_support = 0.2
+            v = getattr(c, "vector_score", None)
+            if v is None:
+                v = getattr(c, "similarity", None)
+            if v is not None:
+                vec_scores.append(max(0.0, min(1.0, float(v))))
+
+            r = getattr(c, "rerank_score", None)
+            if r is not None:
+                rerank_probs.append(_sig(float(r)))
+
+        vec_part = sum(vec_scores[:3]) / len(vec_scores[:3]) if vec_scores else 0.0
+        rerank_part = sum(rerank_probs[:3]) / len(rerank_probs[:3]) if rerank_probs else vec_part
+        dense_support = 0.5 * vec_part + 0.5 * rerank_part
     else:
         dense_support = 0.0
 
-    # 2. Symbolic knowledge graph grounding
+    # 2. Symbolic knowledge graph grounding (include concepts & tasks)
     all_query_entities = extracted_entities.get("all", [])
-    known_methods = set(extracted_entities.get("methods", []))
-    known_datasets = set(extracted_entities.get("datasets", []))
-    known_papers = set(extracted_entities.get("paper_titles", []))
-    total_found_entities = len(known_methods) + len(known_datasets) + len(known_papers)
+    known_entities = (
+        set(extracted_entities.get("methods", []))
+        | set(extracted_entities.get("datasets", []))
+        | set(extracted_entities.get("paper_titles", []))
+        | set(extracted_entities.get("concepts", []))
+        | set(extracted_entities.get("tasks", []))
+    )
 
     verified_entities = []
     unidentified_entities = []
 
     if all_query_entities:
         for ent in all_query_entities:
-            if ent in known_methods or ent in known_datasets or ent in known_papers:
+            if ent in known_entities:
                 verified_entities.append(ent)
             else:
                 unidentified_entities.append(ent)
-        grounding_ratio = len(verified_entities) / max(len(all_query_entities), 1)
-        # Factor in graph paper connectivity
-        graph_connectivity = min(1.0, len(graph_papers) / 4.0)
-        symbolic_grounding = 0.6 * grounding_ratio + 0.4 * graph_connectivity
+        grounding_ratio = len(verified_entities) / len(all_query_entities)
+        graph_connectivity = 1.0 if graph_papers else 0.0
+        symbolic_grounding = 0.5 * grounding_ratio + 0.5 * graph_connectivity
     else:
-        # No named entities detected in query (abstract/broad query)
-        symbolic_grounding = 0.45 if graph_papers else 0.30
+        # Neutral prior when query contains no named entities
+        symbolic_grounding = 0.5 if not graph_papers else 1.0
 
-    # 3. Evidence Margin Score (Top 1 vs rank 5 / distractor)
-    if len(retrieved_chunks) >= 3:
-        top_score = getattr(retrieved_chunks[0], "rerank_score", None) or getattr(retrieved_chunks[0], "final_score", 0.5)
-        tail_score = getattr(retrieved_chunks[-1], "rerank_score", None) or getattr(retrieved_chunks[-1], "final_score", 0.3)
-        margin = max(0.0, min(1.0, (float(top_score) - float(tail_score)) * 2.5))
-        margin_score = margin
+    # 3. Evidence Margin Score: gap between top-1 and tail sigmoid probability
+    if len(retrieved_chunks) >= 2:
+        top_c, tail_c = retrieved_chunks[0], retrieved_chunks[-1]
+        top_r = getattr(top_c, "rerank_score", None)
+        tail_r = getattr(tail_c, "rerank_score", None)
+        if top_r is not None and tail_r is not None:
+            top_p, tail_p = _sig(top_r), _sig(tail_r)
+        else:
+            top_p = float(getattr(top_c, "vector_score", getattr(top_c, "similarity", 0.0)))
+            tail_p = float(getattr(tail_c, "vector_score", getattr(tail_c, "similarity", 0.0)))
+        margin_score = max(0.0, min(1.0, top_p - tail_p))
     else:
-        margin_score = 0.35
+        margin_score = 0.0
 
     # 4. Contradiction risk penalty
-    if contradictions:
-        contradiction_risk = min(0.35, 0.15 * len(contradictions))
-    else:
-        contradiction_risk = 0.0
+    contradiction_risk = min(1.0, len(contradictions) / 3.0) if contradictions else 0.0
 
-    # 5. Composite calibrated confidence formula
-    calibrated = (
-        0.38 * dense_support +
-        0.35 * symbolic_grounding +
-        0.27 * margin_score -
-        contradiction_risk
-    )
-    calibrated_score = round(max(0.05, min(0.98, calibrated)), 3)
+    # 5. Unweighted mean across the 3 evidence dimensions minus contradiction risk
+    calibrated = (dense_support + symbolic_grounding + margin_score) / 3.0 - contradiction_risk
+    calibrated_score = round(max(0.0, min(1.0, calibrated)), 3)
 
     # 6. Epistemic Abstention / Refusal logic
     should_abstain = False
     abstention_msg = None
 
-    # Condition A: Extremely low overall confidence
-    if calibrated_score < REFUSAL_THRESHOLD:
+    if calibrated_score < REFUSAL_THRESHOLD or (
+        all_query_entities and len(verified_entities) == 0 and not graph_papers and dense_support < 0.55
+    ):
         should_abstain = True
-        abstention_msg = (
-            f"REFUSAL / NOT IDENTIFIED (Calibrated Confidence: {int(calibrated_score*100)}%). "
-            f"The verified research corpus (24 Vision Transformer papers) does not contain sufficient "
-            f"empirical evidence or knowledge graph relations to reliably answer this query without hallucination."
-        )
-
-    # Condition B: High-specificity query with completely unknown/unidentified domain entities
-    elif all_query_entities and len(verified_entities) == 0 and dense_support < 0.42:
-        should_abstain = True
-        missing_str = ", ".join(f"'{e}'" for e in all_query_entities[:3])
-        abstention_msg = (
-            f"NOT IDENTIFIED: The specific entity mentions ({missing_str}) could not be grounded in "
-            f"the research knowledge graph. The system abstains from stating unverified assertions."
-        )
+        if all_query_entities and len(verified_entities) == 0:
+            missing_str = ", ".join(f"'{e}'" for e in all_query_entities[:3])
+            abstention_msg = (
+                f"NOT IDENTIFIED: The query entities ({missing_str}) could not be grounded in "
+                f"the research knowledge graph."
+            )
+        else:
+            abstention_msg = (
+                f"REFUSAL / NOT IDENTIFIED (Calibrated Confidence: {int(calibrated_score*100)}%). "
+                f"Insufficient dense and symbolic evidence in the corpus to answer reliably."
+            )
 
     # Categorize into confidence bands
     if should_abstain:
@@ -162,9 +166,7 @@ def compute_calibration(
         unidentified_entities=unidentified_entities,
         verified_entities=verified_entities,
         metrics_summary={
-            "dense_weight": 0.38,
-            "symbolic_weight": 0.35,
-            "margin_weight": 0.27,
+            "combination": "unweighted_mean",
             "refusal_threshold": REFUSAL_THRESHOLD,
         }
     )

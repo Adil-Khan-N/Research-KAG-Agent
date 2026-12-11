@@ -96,7 +96,7 @@ def _format_evidence(chunks: list) -> str:
             year = getattr(chunk, "year", "")
 
         lines.append(
-            f"[{i}] {title} ({year}):\n{text[:400]}"
+            f"[{i}] {title} ({year}):\n{text}"
         )
 
     return "\n\n".join(lines)
@@ -197,8 +197,8 @@ def check_faithfulness(
     clean_answer = clean_answer.strip()
 
     prompt = SELF_CHECK_PROMPT.format(
-        evidence_text=evidence_text[:3000],
-        answer=clean_answer[:1500],
+        evidence_text=evidence_text[:12000],
+        answer=clean_answer[:2500],
     )
 
     try:
@@ -247,22 +247,24 @@ def check_faithfulness(
         logger.error(f"Self-check JSON parse failed: {e}\nRaw: {raw[:200]}")
         elapsed = int((time.time() - start) * 1000)
         return SelfCheckResult(
-            is_faithful=True,
-            faithfulness_score=0.5,
-            verdict="Self-check parsing failed — treat with caution",
+            is_faithful=False,
+            faithfulness_score=0.0,
+            verdict="Self-check parsing failed — verification unconfirmed",
             flagged_answer=answer,
             latency_ms=elapsed,
+            check_performed=False,
             error=str(e),
         )
     except Exception as e:
         logger.error(f"Self-check failed: {e}")
         elapsed = int((time.time() - start) * 1000)
         return SelfCheckResult(
-            is_faithful=True,
-            faithfulness_score=0.5,
+            is_faithful=False,
+            faithfulness_score=0.0,
             verdict="Self-check unavailable",
             flagged_answer=answer,
             latency_ms=elapsed,
+            check_performed=False,
             error=str(e),
         )
 

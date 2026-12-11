@@ -80,7 +80,7 @@ def build_explanation(
         entities_str = ", ".join(matched[:3])
         graph_path = (
             f"Graph traversal via entities: [{entities_str}] "
-            f"→ +{0.3:.1f} score boost"
+            f"(sym={graph_score:.3f}, RRF={final_score:.4f})"
         )
     else:
         graph_path = "No graph path — retrieved by vector similarity only"
@@ -90,6 +90,7 @@ def build_explanation(
         source=source,
         vector_score=vector_score,
         rerank_score=rerank_score,
+        graph_score=graph_score,
         matched=matched,
         rank_change=rank_change,
         section=getattr(chunk, "section", ""),
@@ -120,6 +121,7 @@ def _build_explanation_text(
     source: str,
     vector_score: float,
     rerank_score: float,
+    graph_score: float,
     matched: list[str],
     rank_change: int,
     section: str,
@@ -135,7 +137,7 @@ def _build_explanation_text(
         parts.append(
             f"Retrieved via graph traversal matching {entities_str}"
         )
-        parts.append(f"(vector={vector_score:.3f} + graph boost=0.3)")
+        parts.append(f"(vector={vector_score:.3f}, symbolic={graph_score:.3f})")
     else:
         parts.append(
             f"Retrieved by vector similarity (score={vector_score:.3f})"

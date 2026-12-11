@@ -61,75 +61,49 @@ def run_adaptive_pipeline_for_eval(
 
 
 def compare_chunk_quality(
-    test_queries: list[str],
-    delay: float = 5.0,
+    dataset: list[dict] = None,
+    top_k: int = 5,
 ) -> dict:
     """
-    Compare fixed vs adaptive chunks on the same queries.
-    Returns side-by-side stats.
+    Compare fixed vs adaptive chunks using real IR metrics (Hit@5, Recall@5, MRR)
+    over the golden dataset instead of comparing raw cosine similarity scores.
     """
+    from eval.golden_dataset import GOLDEN_DATASET
+    from eval.benchmark import _compute_ir_metrics
     from retrieval.search import search
     from retrieval.adaptive_search import search_adaptive
     from ingestion.db import engine
 
-    print("\nComparing chunk quality on test queries:")
-    print(f"{'Query':<50} {'Fixed avg':>10} {'Adaptive avg':>12}")
-    print("-"*75)
+    dataset = [q for q in (dataset or GOLDEN_DATASET) if not q.get("should_abstain", False)]
 
-    fixed_scores = []
-    adaptive_scores = []
+    fixed_metrics, adaptive_metrics = [], []
+    for item in dataset:
+        q = item["question"]
+        gold = set(item["arxiv_ids"])
+        f_res = search(q, top_k=top_k * 2, engine=engine)
+        a_res = search_adaptive(q, top_k=top_k * 2, engine=engine)
 
-    for query in test_queries:
-        fixed = search(query, top_k=5, engine=engine)
-        adaptive = search_adaptive(query, top_k=5, engine=engine)
+        f_aids = list(dict.fromkeys(r.arxiv_id for r in f_res))
+        a_aids = list(dict.fromkeys(r.arxiv_id for r in a_res))
 
-        fixed_avg = (
-            sum(r.similarity for r in fixed) / len(fixed)
-            if fixed else 0
-        )
-        adaptive_avg = (
-            sum(r.similarity for r in adaptive) / len(adaptive)
-            if adaptive else 0
-        )
+        fixed_metrics.append(_compute_ir_metrics(f_aids, gold))
+        adaptive_metrics.append(_compute_ir_metrics(a_aids, gold))
 
-        fixed_scores.append(fixed_avg)
-        adaptive_scores.append(adaptive_avg)
-
-        better = "✓ adaptive" if adaptive_avg > fixed_avg else "= fixed"
-        print(
-            f"  {query[:48]:<50} "
-            f"{fixed_avg:.4f}  "
-            f"{adaptive_avg:.4f}  {better}"
-        )
-
-        time.sleep(delay)
-
-    overall_fixed = sum(fixed_scores) / len(fixed_scores)
-    overall_adaptive = sum(adaptive_scores) / len(adaptive_scores)
-    improvement = overall_adaptive - overall_fixed
-
-    print(f"\n  Overall avg similarity:")
-    print(f"    Fixed:    {overall_fixed:.4f}")
-    print(f"    Adaptive: {overall_adaptive:.4f}")
-    print(
-        f"    Change:   {improvement:+.4f} "
-        f"({'improvement' if improvement > 0 else 'regression'})"
-    )
+    def _agg(recs, key):
+        return round(sum(r[key] for r in recs) / max(len(recs), 1), 4)
 
     return {
-        "fixed_avg":      round(overall_fixed, 4),
-        "adaptive_avg":   round(overall_adaptive, 4),
-        "improvement":    round(improvement, 4),
-        "per_query": [
-            {
-                "query":    q,
-                "fixed":    round(f, 4),
-                "adaptive": round(a, 4),
-            }
-            for q, f, a in zip(
-                test_queries, fixed_scores, adaptive_scores
-            )
-        ],
+        "n_queries": len(dataset),
+        "fixed": {
+            "hit_at_5": _agg(fixed_metrics, "hit_at_5"),
+            "recall_at_5": _agg(fixed_metrics, "recall_at_5"),
+            "mrr": _agg(fixed_metrics, "mrr"),
+        },
+        "adaptive": {
+            "hit_at_5": _agg(adaptive_metrics, "hit_at_5"),
+            "recall_at_5": _agg(adaptive_metrics, "recall_at_5"),
+            "mrr": _agg(adaptive_metrics, "mrr"),
+        },
     }
 
 

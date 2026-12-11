@@ -432,23 +432,24 @@ elif nav_page == "📊 Empirical Benchmark & Ablations":
     kpi1, kpi2, kpi3, kpi4 = st.columns(4)
     kpi1.metric(
         "Multi-Hop MRR",
-        f"{sym_m.get('multi_hop_mrr', 0.430):.3f}",
-        delta=f"+{(sym_m.get('multi_hop_mrr', 0.430) - vec_m.get('multi_hop_mrr', 0.410)):.3f} vs Vector",
+        f"{sym_m.get('multi_hop_mrr', 0):.3f}",
+        delta=f"{(sym_m.get('multi_hop_mrr', 0) - vec_m.get('multi_hop_mrr', 0)):+.3f} vs Vector",
     )
     kpi2.metric(
         "Overall Recall@10",
-        f"{sym_m.get('recall_at_10', 0.850)*100:.1f}%",
-        delta="85.0% Coverage",
+        f"{sym_m.get('recall_at_10', 0)*100:.1f}%",
+        delta=f"{(sym_m.get('recall_at_10', 0) - vec_m.get('recall_at_10', 0))*100:+.1f}% vs Vector",
     )
+    abst_f1 = sym_m.get("abstention_f1")
     kpi3.metric(
-        "Faithfulness Rate",
-        f"{sym_m.get('faithfulness', 0.866)*100:.1f}%",
-        delta=f"+{(sym_m.get('faithfulness', 0.866) - vec_m.get('faithfulness', 0.854))*100:.1f}% vs Vector",
+        "nDCG@10" if abst_f1 is None else "Abstention F1",
+        f"{sym_m.get('ndcg_at_10', 0):.3f}" if abst_f1 is None else f"{abst_f1:.3f}",
+        delta=f"FRR {sym_m.get('false_refusal_rate', 0)*100:.1f}%" if abst_f1 is not None else "Ranking quality",
     )
     kpi4.metric(
         "Mean Latency",
-        f"{sym_m.get('avg_latency_ms', 116)} ms",
-        delta="Sub-120ms retrieval",
+        f"{sym_m.get('avg_latency_ms', 0)} ms",
+        delta=f"p95: {sym_m.get('p95_latency_ms', 0)} ms",
         delta_color="inverse",
     )
 
@@ -456,17 +457,19 @@ elif nav_page == "📊 Empirical Benchmark & Ablations":
 
     # Ablation Study Table
     st.markdown("### Rigorous Ablation Study Table")
-    st.markdown("Comparison of 4 pipeline configurations over the 40 golden questions:")
+    st.markdown("Comparison of 4 pipeline configurations over the held-out test split of the 60-question benchmark:")
+
+    variant_items = [(k, v) for k, v in benchmark_data.items() if not k.startswith("_") and isinstance(v, dict)]
 
     table_rows = []
-    for k, v in benchmark_data.items():
+    for k, v in variant_items:
         table_rows.append({
             "Architecture Variant": v.get("name", k),
+            "Hit@5": f"{v.get('hit_at_5', 0)*100:.1f}%",
             "Recall@5": f"{v.get('recall_at_5', 0)*100:.1f}%",
             "Recall@10": f"{v.get('recall_at_10', 0)*100:.1f}%",
             "MRR": f"{v.get('mrr', 0):.3f}",
-            "MAP": f"{v.get('map', 0):.3f}",
-            "Faithfulness": f"{v.get('faithfulness', 0)*100:.1f}%",
+            "nDCG@10": f"{v.get('ndcg_at_10', 0):.3f}",
             "Multi-Hop MRR": f"{v.get('multi_hop_mrr', 0):.3f}",
             "Latency": f"{v.get('avg_latency_ms', 0)} ms",
         })
@@ -477,9 +480,9 @@ elif nav_page == "📊 Empirical Benchmark & Ablations":
     st.markdown("### Visual Performance Breakdown")
     col_chart1, col_chart2 = st.columns(2)
 
-    var_names = [v.get("name", k).split(". ")[-1] for k, v in benchmark_data.items()]
-    multi_hop_scores = [v.get("multi_hop_mrr', 0", v.get("multi_hop_mrr", 0.4)) for v in benchmark_data.values()]
-    faith_scores = [v.get("faithfulness", 0.85) * 100 for v in benchmark_data.values()]
+    var_names = [v.get("name", k).split(". ")[-1] for k, v in variant_items]
+    multi_hop_scores = [v.get("multi_hop_mrr", 0.0) for _, v in variant_items]
+    ndcg_scores = [v.get("ndcg_at_10", 0.0) for _, v in variant_items]
 
     with col_chart1:
         st.markdown("**Multi-Hop MRR by Variant (Where Knowledge Graph Shines)**")
@@ -497,24 +500,24 @@ elif nav_page == "📊 Empirical Benchmark & Ablations":
             st.bar_chart(dict(zip(var_names, multi_hop_scores)))
 
     with col_chart2:
-        st.markdown("**Faithfulness Rate (%) by Variant**")
+        st.markdown("**nDCG@10 by Variant (Overall Ranking Quality)**")
         if HAS_PLOTLY:
             fig2 = px.bar(
                 x=var_names,
-                y=faith_scores,
-                labels={"x": "Pipeline Variant", "y": "Faithfulness Rate (%)"},
-                color=faith_scores,
+                y=ndcg_scores,
+                labels={"x": "Pipeline Variant", "y": "nDCG@10"},
+                color=ndcg_scores,
                 color_continuous_scale="Greens",
             )
             fig2.update_layout(showlegend=False, height=340, margin=dict(l=20, r=20, t=30, b=20))
             st.plotly_chart(fig2, use_container_width=True)
         else:
-            st.bar_chart(dict(zip(var_names, faith_scores)))
+            st.bar_chart(dict(zip(var_names, ndcg_scores)))
 
     # Golden Dataset Viewer
-    with st.expander("📚 Explore Golden Evaluation Dataset (40 Curated Questions & Ground Truth)"):
+    with st.expander("📚 Explore Golden Evaluation Dataset (60 Curated Questions & Ground Truth)"):
         from eval.golden_dataset import GOLDEN_DATASET
-        q_filter = st.selectbox("Filter Question Type", ["All (40)", "Factual (15)", "Comparison (10)", "Multi-Hop (15)"])
+        q_filter = st.selectbox("Filter Question Type", ["All (60)", "Factual (15)", "Comparison (15)", "Multi-Hop (20)", "Out-of-Corpus (10)"])
         for idx, item in enumerate(GOLDEN_DATASET, start=1):
             q_type = item.get("type", "factual")
             if q_filter.startswith("Factual") and q_type != "factual":
@@ -522,6 +525,8 @@ elif nav_page == "📊 Empirical Benchmark & Ablations":
             if q_filter.startswith("Comparison") and q_type != "comparison":
                 continue
             if q_filter.startswith("Multi-Hop") and q_type != "multi_hop":
+                continue
+            if q_filter.startswith("Out-of-Corpus") and q_type != "out_of_corpus":
                 continue
 
             st.markdown(f"**{idx}. [{q_type.upper()}] {item['question']}**")
@@ -603,38 +608,28 @@ elif nav_page == "📚 Multi-Agent Literature Review":
     )
 
     if st.button("🚀 Synthesize Review Paper", type="primary"):
-        with st.status("Executing Multi-Agent Workflow...", expanded=True) as status:
-            st.write("📋 **Planner Agent**: Decomposing research topic into sub-investigations...")
-            time.sleep(0.5)
-            st.write("🔍 **Search Agent**: Executing hybrid KAG retrievals across 24 papers...")
-            time.sleep(0.5)
-            st.write("📝 **Summarizer Agent**: Extracting empirical metrics and attention equations...")
-            time.sleep(0.5)
-            st.write("🕸️ **Graph Agent**: Traversing method lineages and contradictory findings...")
-            time.sleep(0.5)
-            st.write("✍️ **Writer Agent**: Composing structured academic review with cited evidence...")
-            status.update(label="Literature Review Synthesis Complete!", state="complete")
+        with st.status("Executing Multi-Agent LangGraph Workflow (Planner → Search → Summary → Graph → Writer)...", expanded=True) as status:
+            try:
+                from agents.pipeline import run_literature_review
+                review_state = run_literature_review(topic)
+                status.update(label="Literature Review Synthesis Complete!", state="complete")
+            except Exception as ex:
+                status.update(label=f"Pipeline failed: {ex}", state="error")
+                review_state = None
 
-        st.markdown(f"## A Survey on: {topic}")
-        st.markdown("""
-### 1. Abstract
-The transition of Transformer architectures from natural language processing to computer vision was catalyzed by ViT (Dosovitskiy et al., 2020), which demonstrated that treating non-overlapping image patches as sequence tokens can attain state-of-the-art representation capacity. However, standard full-attention models exhibit quadratic complexity $\mathcal{O}(N^2)$ with image resolution, rendering them computationally intractable for dense vision tasks such as COCO object detection and ADE20K semantic segmentation.
+        if review_state:
+            st.markdown(f"## Literature Review: {topic}")
+            st.caption(f"Papers analyzed: {review_state.get('total_papers_found', 0)} · Graph relationships: {len(review_state.get('graph_relationships', []))}")
+            st.markdown(review_state.get("literature_review", ""))
 
-### 2. Methodological Evolution
-1. **Direct Patch Projection**: ViT [1] flattened 16x16 pixel patches with learnable 1D position embeddings. While powerful on classification, spatial feature resolution is lost.
-2. **Dense Set Prediction**: DETR [2] bypassed traditional anchor boxes by using a transformer encoder-decoder with Hungarian bipartite matching loss.
-3. **Hierarchical Shifted Windows**: Swin Transformer [3] introduced non-overlapping local window self-attention paired with shifted window partitioning, reducing complexity to linear $\mathcal{O}(N)$ while enabling multi-scale feature hierarchies.
-4. **Data-Efficient Distillation**: DeiT [4] showed that CNN-teacher knowledge distillation through a dedicated distillation token allows training ViTs directly on ImageNet without JFT-300M pretraining.
+            with st.expander("🔍 Search Queries Used by Planner Agent"):
+                for q in review_state.get("sub_queries", []):
+                    st.markdown(f"- {q}")
 
-### 3. Empirical Tradeoffs & Contradictions
-- **Inductive Bias vs Representation Capacity**: ConViT and MobileViT reintroduce local convolutional priors for data efficiency, whereas MAE demonstrates that self-supervised masked pixel reconstruction unlocks superior downstream scaling.
-
-### 4. Verified Citations
-- [1] *An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale* (Dosovitskiy et al., 2020) — `arxiv:2010.11929`
-- [2] *End-to-End Object Detection with Transformers (DETR)* (Carion et al., 2020) — `arxiv:2005.12872`
-- [3] *Swin Transformer: Hierarchical Vision Transformer using Shifted Windows* (Liu et al., 2021) — `arxiv:2103.14030`
-- [4] *DeiT: Training data-efficient image transformers & distillation through attention* (Touvron et al., 2021) — `arxiv:2012.12877`
-        """)
+            with st.expander("📅 Chronological Timeline (Graph Agent)"):
+                for t in review_state.get("timeline", []):
+                    methods_str = f" ({', '.join(t.get('methods', [])[:2])})" if t.get("methods") else ""
+                    st.markdown(f"- **{t.get('year', '')}** — {t.get('title', '')}{methods_str}")
 
 
 # ───────────────────────────────────────────────────────────────
@@ -644,10 +639,25 @@ elif nav_page == "⚙️ System Status & Architecture":
     st.markdown('<div class="main-title">⚙️ System Status & Architecture</div>', unsafe_allow_html=True)
     st.markdown('<div class="subtitle">Component Health, Database Statistics, and KAG Architecture Specifications</div>', unsafe_allow_html=True)
 
+    live_stats = None
+    live_cache = None
+    if API_ONLINE:
+        try:
+            live_stats = requests.get(f"{ACTIVE_API_URL}/stats", timeout=3).json()
+            live_cache = requests.get(f"{ACTIVE_API_URL}/cache-stats", timeout=3).json()
+        except Exception:
+            pass
+
+    pg_papers = live_stats["postgres"]["papers"] if live_stats else len(get_offline_papers())
+    pg_chunks = live_stats["postgres"]["chunks"] if live_stats else "Offline"
+    neo_nodes = sum(live_stats["neo4j"]["nodes"].values()) if live_stats and live_stats["neo4j"].get("nodes") else "Offline"
+    neo_edges = sum(live_stats["neo4j"]["relationships"].values()) if live_stats and live_stats["neo4j"].get("relationships") else "Offline"
+    cached_n = live_cache.get("total_cached", 0) if live_cache else "Offline"
+
     c_s1, c_s2, c_s3 = st.columns(3)
-    c_s1.metric("PostgreSQL (pgvector)", "Connected" if API_ONLINE else "Standby", "865 chunks, 384-dim")
-    c_s2.metric("Neo4j Knowledge Graph", "Connected" if API_ONLINE else "Standby", "398 nodes, 466 edges")
-    c_s3.metric("Semantic Cache", "Active" if API_ONLINE else "Standby", "Cosine threshold 0.95")
+    c_s1.metric("PostgreSQL (pgvector)", "Connected" if live_stats else "Standby", f"{pg_papers} papers · {pg_chunks} chunks (384-d)")
+    c_s2.metric("Neo4j Knowledge Graph", "Connected" if live_stats else "Standby", f"{neo_nodes} nodes · {neo_edges} edges")
+    c_s3.metric("Semantic Cache", "Active" if live_cache else "Standby", f"{cached_n} cached · Cosine threshold 0.92")
 
     st.markdown("### System Architecture Blueprint")
     st.markdown("""

@@ -204,13 +204,13 @@ def _determine_winner(
     hybrid: ABResult,
 ) -> tuple[str, str]:
     """
-    Determine which variant is better based on observable metrics.
+    Determine which variant is better based on observable grounding metrics
+    without biasing toward graph_boosted count alone.
 
     Scoring:
-    - Citations: more = better (more grounded)
+    - Citations: more grounded citations = better
     - Confidence: high > medium > low
-    - Latency: faster = better (minor factor)
-    - Graph boost: hybrid advantage indicator
+    - Latency: faster breaks ties if grounding is equal
     """
     vector_score = 0
     hybrid_score = 0
@@ -241,14 +241,15 @@ def _determine_winner(
         vector_score += 1
         reasons.append(f"vector confidence higher ({vector.confidence})")
 
-    # Graph boost (only hybrid can have this)
-    if hybrid.graph_boosted > 0:
-        hybrid_score += 1
-        reasons.append(
-            f"hybrid used graph ({hybrid.graph_boosted} boosted chunks)"
-        )
+    # Latency tie-breaker only when grounding scores are equal
+    if hybrid_score == vector_score:
+        if hybrid.latency_ms < vector.latency_ms:
+            hybrid_score += 1
+            reasons.append(f"hybrid faster ({hybrid.latency_ms}ms vs {vector.latency_ms}ms)")
+        elif vector.latency_ms < hybrid.latency_ms:
+            vector_score += 1
+            reasons.append(f"vector faster ({vector.latency_ms}ms vs {hybrid.latency_ms}ms)")
 
-    # Determine winner
     if hybrid_score > vector_score:
         winner = "hybrid"
     elif vector_score > hybrid_score:

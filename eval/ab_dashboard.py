@@ -165,8 +165,8 @@ def get_variant_stats(engine=None) -> dict:
 
 def compute_win_rate(paired_data: list[dict]) -> dict:
     """
-    Compute win rate from paired comparison data.
-    Winner = more citations (proxy for grounded answer).
+    Compute latency win rate from paired comparison data
+    (since both variants retrieve fixed top_k_rerank chunks).
     """
     if not paired_data:
         return {
@@ -183,12 +183,12 @@ def compute_win_rate(paired_data: list[dict]) -> dict:
     ties = 0
 
     for pair in paired_data:
-        h_chunks = pair.get("hybrid_chunks", 0) or 0
-        v_chunks = pair.get("vector_chunks", 0) or 0
+        h_ms = pair.get("hybrid_ms", 0) or 0
+        v_ms = pair.get("vector_ms", 0) or 0
 
-        if h_chunks > v_chunks:
+        if h_ms < v_ms:
             hybrid_wins += 1
-        elif v_chunks > h_chunks:
+        elif v_ms < h_ms:
             vector_wins += 1
         else:
             ties += 1

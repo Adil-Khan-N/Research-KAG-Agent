@@ -47,20 +47,25 @@ async def query_endpoint(request: QueryRequest):
     except Exception:
         pass
 
-    # Step 1: Check semantic cache
-    cache_result = cache_lookup(request.query, engine=pg_engine)
+    # Step 1: Check semantic cache (namespaced by pipeline_variant)
+    variant_key = "hybrid" if request.use_graph else "vector_only"
+    cache_result = cache_lookup(request.query, engine=pg_engine, pipeline_variant=variant_key)
 
     if cache_result.hit:
         logger.info(
             f"Cache hit: similarity={cache_result.similarity:.4f}, "
             f"latency={cache_result.latency_ms}ms"
         )
+        cached_citations = [
+            CitationModel(**c) for c in (cache_result.citations or [])
+            if isinstance(c, dict) and {"citation_number", "chunk_id", "arxiv_id", "title", "year"}.issubset(c.keys())
+        ]
         return QueryResponse(
             query=request.query,
             answer=cache_result.answer,
             confidence="high",
             not_found=False,
-            citations=[],
+            citations=cached_citations,
             chunks_used=[],
             entity_count=0,
             graph_papers_found=0,
@@ -77,21 +82,25 @@ async def query_endpoint(request: QueryRequest):
                 request.query, engine=pg_engine
             )
 
-            # Cache the result
+            # Cache under hybrid variant so future requests hit properly
             cache_store(
                 query=request.query,
                 answer=decomp_result["answer"],
                 citations=decomp_result["all_citations"],
-                pipeline_variant="decomposed",
+                pipeline_variant="hybrid",
                 engine=pg_engine,
             )
 
+            decomp_citations = [
+                CitationModel(**c) for c in decomp_result.get("all_citations", [])
+                if isinstance(c, dict) and {"citation_number", "chunk_id", "arxiv_id", "title", "year"}.issubset(c.keys())
+            ]
             return QueryResponse(
                 query=request.query,
                 answer=decomp_result["answer"],
                 confidence="high",
                 not_found=False,
-                citations=[],
+                citations=decomp_citations,
                 chunks_used=[],
                 entity_count=0,
                 graph_papers_found=0,

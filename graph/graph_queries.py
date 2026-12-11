@@ -1,16 +1,6 @@
 """
 Parameterized Cypher query library for the KAG retriever.
 Every function returns a list of dicts — easy to consume downstream.
-
-Day 8 imports:
-    from graph.graph_queries import (
-        expand_neighbors,
-        get_papers_by_method,
-        get_papers_by_dataset,
-        get_citation_chain,
-        find_papers_sharing_concepts,
-        find_contradicting_papers,
-    )
 """
 
 
@@ -66,17 +56,23 @@ def expand_neighbors(
         rows = client.run(f"""
             MATCH (entity)
             WHERE (
-                entity.name CONTAINS $name OR
-                entity.title CONTAINS $name
+                toLower(coalesce(entity.name, '')) CONTAINS toLower($name) OR
+                toLower(coalesce(entity.title, '')) CONTAINS toLower($name)
             )
-            MATCH (entity)-{rel_pattern}-(p:Paper)
-            RETURN DISTINCT
-                p.arxiv_id AS arxiv_id,
-                p.title AS title,
-                p.year AS year,
-                p.abstract AS abstract
-            LIMIT 20
-        """, {"name": name})
+            MATCH path = (entity)-{rel_pattern}-(p:Paper)
+                WHERE entity <> p
+                WITH p, path
+                ORDER BY length(path) ASC
+                WITH p, collect(path)[0] AS shortest_path
+                RETURN
+                    p.arxiv_id AS arxiv_id,
+                    p.title AS title,
+                    p.year AS year,
+                    p.abstract AS abstract,
+                    length(shortest_path) AS hops,
+                    type(relationships(shortest_path)[0]) AS rel_type
+                LIMIT 20
+            """, {"name": name})
 
         for row in rows:
             arxiv_id = row["arxiv_id"]
@@ -87,12 +83,14 @@ def expand_neighbors(
                     "year": row["year"],
                     "abstract": row.get("abstract", ""),
                     "matched_entities": [name],
-                    "graph_score": 1.0,
+                    "hops": row.get("hops", 1),
+                    "rel_type": row.get("rel_type", "DISCUSSES"),
+                    "graph_score": 1.0 / max(row.get("hops", 1), 1),
                 }
             else:
-                # Paper found via multiple entity matches — boost score
                 results[arxiv_id]["matched_entities"].append(name)
-                results[arxiv_id]["graph_score"] += 0.5
+                results[arxiv_id]["hops"] = min(results[arxiv_id]["hops"], row.get("hops", 1))
+                results[arxiv_id]["graph_score"] += 0.5 / max(row.get("hops", 1), 1)
 
     sorted_results = sorted(
         results.values(),
@@ -125,7 +123,7 @@ def get_papers_by_method(
 
     rows = client.run("""
         MATCH (p:Paper)-[:USES]->(m:Method)
-        WHERE m.name CONTAINS $method_name
+        WHERE toLower(m.name) CONTAINS $method_name
         RETURN
             p.arxiv_id AS arxiv_id,
             p.title AS title,
@@ -157,7 +155,7 @@ def get_papers_by_dataset(
 
     rows = client.run("""
         MATCH (p:Paper)-[:EVALUATES_ON]->(d:Dataset)
-        WHERE d.name CONTAINS $dataset_name
+        WHERE toLower(d.name) CONTAINS $dataset_name
         RETURN DISTINCT
             p.arxiv_id AS arxiv_id,
             p.title AS title,

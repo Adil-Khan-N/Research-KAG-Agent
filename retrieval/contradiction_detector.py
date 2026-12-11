@@ -133,10 +133,10 @@ def check_contradiction_llm(
     prompt = CONTRADICTION_PROMPT.format(
         title_a=chunk_a.get("title", "Unknown"),
         year_a=chunk_a.get("year", ""),
-        text_a=chunk_a.get("text", "")[:400],
+        text_a=chunk_a.get("text", "")[:1200],
         title_b=chunk_b.get("title", "Unknown"),
         year_b=chunk_b.get("year", ""),
-        text_b=chunk_b.get("text", "")[:400],
+        text_b=chunk_b.get("text", "")[:1200],
     )
 
     try:
@@ -252,7 +252,7 @@ def detect_contradictions(
                 chunk_a["text"], chunk_b["text"]
             )
 
-            if keyword_flag or use_llm:
+            if keyword_flag:
                 if use_llm:
                     result = check_contradiction_llm(chunk_a, chunk_b)
                     pairs_checked += 1

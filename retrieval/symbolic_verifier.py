@@ -9,6 +9,7 @@ Enforces structural knowledge constraints on generation:
 """
 
 import json
+import math
 import os
 import re
 import logging
@@ -32,21 +33,37 @@ def _load_local_graph() -> List[Dict[str, Any]]:
 class SymbolicGraphVerifier:
     """
     Symbolic Knowledge Graph Verifier.
-    Checks whether relational assertions between research entities exist in the graph.
+    Computes corpus-statistics-driven symbolic grounding scores (IDF * 1/hops)
+    and enforces verified graph constraints on generation.
     """
-
-    RELATION_WEIGHTS = {
-        "EXTENDS": 0.35,
-        "EVALUATES_ON": 0.30,
-        "USES": 0.25,
-        "CONTRADICTS": 0.25,
-        "AUTHORED_BY": 0.15,
-        "DISCUSSES": 0.10,
-    }
 
     def __init__(self, neo4j_client=None):
         self.neo4j_client = neo4j_client
         self._local_graph = _load_local_graph()
+        self._entity_df = self._compute_entity_df()
+
+    def _compute_entity_df(self) -> Dict[str, int]:
+        """Count how many papers in the corpus mention each entity."""
+        df: Dict[str, int] = {}
+        for item in self._local_graph:
+            seen = set()
+            for field in ("methods", "datasets", "tasks", "concepts", "extends"):
+                for val in item.get(field, []):
+                    key = val.lower().strip()
+                    if key and key not in seen:
+                        seen.add(key)
+                        df[key] = df.get(key, 0) + 1
+        return df
+
+    def _idf_weight(self, entity: str) -> float:
+        """Normalized IDF in (0, 1]: rare/specific entities outweigh hubs."""
+        n_docs = max(len(self._local_graph), 1)
+        ent_lower = entity.lower().strip()
+        df = self._entity_df.get(ent_lower)
+        if df is None:
+            matches = [c for k, c in self._entity_df.items() if ent_lower in k or k in ent_lower]
+            df = max(matches) if matches else 0
+        return math.log((n_docs + 1) / (df + 1)) / max(math.log(n_docs + 1), 1.0)
 
     def compute_symbolic_path_score(
         self,
@@ -55,41 +72,39 @@ class SymbolicGraphVerifier:
         graph_papers: Optional[List[Dict[str, Any]]] = None,
     ) -> float:
         """
-        Computes a grounded symbolic path score (replacing flat +0.3 heuristic)
-        based on edge types, hop decay, and multi-entity reinforcement.
+        Compute bounded symbolic path score in [0, 1):
+          raw = sum(idf(e) / hops)
+          score = raw / (1 + raw)
+        Uses Neo4j graph_papers when provided; falls back to local entities.json otherwise.
         """
         if not query_entities:
             return 0.0
 
-        score = 0.0
-        # If Neo4j graph papers metadata is available
-        if graph_papers:
+        raw_score = 0.0
+        if graph_papers is not None:
             for p in graph_papers:
                 if p.get("arxiv_id") == paper_id:
-                    hops = p.get("hops", 1)
-                    hop_decay = 0.65 ** (hops - 1)
-                    rel_type = p.get("rel_type", "DISCUSSES")
-                    rel_weight = self.RELATION_WEIGHTS.get(rel_type, 0.20)
-                    matched_count = len(p.get("matched_entities", [1]))
-                    # Multi-path reinforcement
-                    score += rel_weight * hop_decay * (1.0 + 0.2 * min(matched_count - 1, 3))
+                    hops = max(1, int(p.get("hops", 1)))
+                    matched = p.get("matched_entities", [])
+                    raw_score += sum(self._idf_weight(e) for e in matched) / hops
+        else:
+            for item in self._local_graph:
+                if item.get("arxiv_id") == paper_id:
+                    all_paper_ents = (
+                        item.get("methods", [])
+                        + item.get("datasets", [])
+                        + item.get("tasks", [])
+                        + item.get("concepts", [])
+                        + item.get("extends", [])
+                    )
+                    for ent in query_entities:
+                        ent_lower = ent.lower()
+                        if any(ent_lower in pe.lower() for pe in all_paper_ents):
+                            raw_score += self._idf_weight(ent)
 
-        # Check local graph relations
-        for item in self._local_graph:
-            if item.get("arxiv_id") == paper_id:
-                for ent in query_entities:
-                    ent_lower = ent.lower()
-                    if any(ent_lower in m.lower() for m in item.get("methods", [])):
-                        score += 0.25
-                    if any(ent_lower in d.lower() for d in item.get("datasets", [])):
-                        score += 0.28
-                    if any(ent_lower in t.lower() for t in item.get("tasks", [])):
-                        score += 0.20
-                    if any(ent_lower in ext.lower() for ext in item.get("extends", [])):
-                        score += 0.35
-
-        # Normalize score into [0.0, 0.45]
-        return round(min(0.45, max(0.0, score)), 3)
+        if raw_score <= 0.0:
+            return 0.0
+        return round(raw_score / (1.0 + raw_score), 4)
 
     def extract_symbolic_constraints(
         self,
